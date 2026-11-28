@@ -72,7 +72,7 @@ trivial_numeric_casts = "warn"
 unit_bindings = "warn"
 unnameable_types = "warn"
 # Pair with clippy::redundant_pub_crate: the grove writes `pub` in private modules,
-# 215 sites in 10 crates against 29 `pub(crate)` there in 8 (measured 2026-10-28).
+# 215 sites in 10 crates against 29 `pub(crate)` there in 8 (measured 2026-10-28 · `lints report`).
 unreachable_pub = "allow"
 unsafe_attr_outside_unsafe = "warn"
 unsafe_code = "forbid"
@@ -107,7 +107,7 @@ as_pointer_underscore = "warn"
 as_underscore = "warn"
 assertions_on_result_states = "warn"
 # Byte-order trio: the grove names its order, little 24 sites in 11 crates, big 13 in 3,
-# host 0 (measured 2026-10-28); host_endian_bytes stays on.
+# host 0 (measured 2026-10-28 · `lints report`); host_endian_bytes stays on.
 big_endian_bytes = "allow"
 # std has no TryFrom between floats and integers: PCM and feature math casts them.
 cast_possible_truncation = "allow"
@@ -147,7 +147,7 @@ host_endian_bytes = "warn"
 if_then_some_else_none = "warn"
 impl_trait_in_params = "warn"
 # Pair with clippy::needless_return: the grove returns implicitly, 12 588 sites in 30
-# crates against 0 needless `return`s (measured 2026-10-28).
+# crates against 0 needless `return`s (measured 2026-10-28 · `lints report`).
 implicit_return = "allow"
 # serde_json's `Value[key]` reads Null on a miss and never panics; the lint counts it as a slice.
 indexing_slicing = "allow"
@@ -176,7 +176,7 @@ missing_inline_in_public_items = "warn"
 missing_trait_methods = "warn"
 mixed_read_write_in_expression = "warn"
 # Pair with self_named_module_files: the grove lays modules out as `mod.rs`, 18 files in
-# 9 crates against 2 self-named in 2 (measured 2026-10-28).
+# 9 crates against 2 self-named in 2 (measured 2026-10-28 · `lints report`).
 mod_module_files = "allow"
 # `session::Session`, `roots::roots`… repeating the module name reads fine here.
 module_name_repetitions = "allow"
@@ -204,11 +204,11 @@ print_stderr = "allow"
 print_stdout = "allow"
 pub_use = "warn"
 # Pair with pub_without_shorthand: the grove writes `pub(crate)`, 345 sites in 15 crates
-# against 0 `pub(in crate)` (measured 2026-10-28).
+# against 0 `pub(in crate)` (measured 2026-10-28 · `lints report`).
 pub_with_shorthand = "allow"
 pub_without_shorthand = "warn"
 # Pair with clippy::question_mark: the grove propagates with `?`, 3 919 sites in 23 crates
-# against 0 hand-written early returns (measured 2026-10-28).
+# against 0 hand-written early returns (measured 2026-10-28 · `lints report`).
 question_mark_used = "allow"
 rc_buffer = "warn"
 rc_mutex = "warn"
@@ -222,7 +222,7 @@ same_name_method = "warn"
 self_named_module_files = "warn"
 semicolon_inside_block = "warn"
 # Pair with semicolon_inside_block: the grove writes `{ x; }`, 16 sites in 9 crates
-# against 4 `{ x };` in 3 (measured 2026-10-28).
+# against 4 `{ x };` in 3 (measured 2026-10-28 · `lints report`).
 semicolon_outside_block = "allow"
 separated_literal_suffix = "warn"
 shadow_reuse = "warn"
@@ -254,7 +254,7 @@ unnecessary_wraps = "allow"
 unneeded_field_pattern = "warn"
 unreachable = "warn"
 # Pair with separated_literal_suffix: the grove writes `1u8`, 243 sites in 17 crates
-# against 47 `1_u8` in 7 (measured 2026-10-28).
+# against 47 `1_u8` in 7 (measured 2026-10-28 · `lints report`).
 unseparated_literal_suffix = "allow"
 unused_result_ok = "warn"
 unused_trait_names = "warn"
