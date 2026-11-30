@@ -5,4 +5,4 @@ codex_cap = 40960
 
 [exhaustiveness]
 # `.github` is CI wiring, `engines` is a workspace of its own, `target` build output.
-exclude = [".github", "engines", "target"]
+exclude = [".github", ".mise", "engines", "target"]

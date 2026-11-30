@@ -85,6 +85,7 @@
     <a class="pill" href="#paths">paths</a>
     <a class="pill" href="#environment">environment</a>
     <a class="pill" href="#cli">command line</a>
+    <a class="pill" href="#gate-spans">gate spans</a>
   </nav>
 </header>
 
@@ -1017,6 +1018,24 @@ mise run dist                           # a checkout: this host's release archiv
       </tbody>
     </table>
   </div>
+</section>
+
+<section class="docs-section" id="gate-spans" data-component="gate-spans">
+  <header>
+    <h2 class="h2">Gate spans</h2>
+    <p class="docs-note">Every run of <code class="code">mise run check</code> is one OpenTelemetry trace through
+      <code class="code">floodgate span</code>: a <code class="code">check</code> span with each step nested under it
+      (<code class="code">fmt</code>, <code class="code">clippy</code>, <code class="code">cover</code>,
+      <code class="code">stele.check</code> and <code class="code">stele.emit</code>), so floodgate's page shows which
+      steps cost the time and CPU.</p>
+  </header>
+  <p class="docs-note"><code class="code">check</code> only wraps <code class="code">check:steps</code> in its root span; the
+    steps live there. A step is wrapped in <code class="code">mise run span -- &lt;name&gt; [--attr k=v]… -- &lt;cmd…&gt;</code>
+    (<code class="code">.mise/tasks/span</code>): it execs <code class="code">floodgate span</code> when
+    <code class="code">floodgate</code> is on PATH, else the command after the second <code class="code">--</code>, so
+    a machine without floodgate, CI included, gates as before. To add a step, put it in the
+    <code class="code">check:steps</code> task's <code class="code">run</code> list wrapped the same way; a step left
+    bare is time no span explains. <code class="code">check-engines</code>, a separate gate, is not spanned.</p>
 </section>
 
 <nav class="row link-row" aria-label="links">
