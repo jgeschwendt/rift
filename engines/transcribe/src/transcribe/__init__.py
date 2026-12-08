@@ -2,7 +2,7 @@
 
 usage: transcribe <track> --model <dir> [--terms <file>]
 
-A words engine on the ear (or clean) track <track> (docs/protocol.html#engines). Its frames go
+A words engine on the ear track <track> (docs/protocol.html#engines). Its frames go
 to a rolling buffer of 30 s; the model hears only speech: a stream opens at a voice's start (less
 250 ms), is fed 300 ms behind the newest frame so it stops at the voice's end, stays open across
 the voices of a turn held unfinished, and is finished at the turn line over audio to the turn's

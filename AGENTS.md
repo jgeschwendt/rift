@@ -23,7 +23,7 @@ holds what those pages do not: the commands, the map and how each verb behaves i
 ## Commands
 
 ```sh
-mise run check     # the gate: fmt, clippy -D warnings, the end-to-end suite at 100 % line coverage
+mise run check     # the gate: fmt, clippy -D warnings, the end-to-end suite at 100 % line coverage, stele; one floodgate trace when floodgate is installed
 mise run cover     # the suite under llvm-cov alone, naming any line it misses; mic.rs, speaker.rs exempt
 mise run dist      # this host's release archive, the next YYYY.M.N stamped, to dist/ (unsigned)
 mise run install   # a dev build to ~/.local/bin/rift-next, beside the release; setup never wires it
@@ -98,7 +98,7 @@ hold those lines and nothing else.
 | `src/tail.rs` | `engine run tail <ear>`, the reference echo engine |
 | `build.rs` | the build identity: `$RIFT_VERSION` (the release workflow's), else the crate version; then the short commit, `-dirty` over uncommitted work, `unknown` outside git; on macOS the Info.plist linked in |
 | `tests/rift.rs` | the end-to-end suite: the built binary over temp roots via `RIFT_ROOT`, stub `launchctl`, `curl`, `security`, `openssl`, `codesign` and `scutil` planted on `PATH` and a temp `HOME` (also `HOTSWAP_TEST_HOME`) hotswap's layout is laid out in, a copy of the build its release, for `setup` and `upgrade`; `$RIFT_MIC`'s fake inputs for `--mic` and `$RIFT_SPEAKER`'s fake outputs for `--speaker`; a `Daemon` guard kills every process it holds, so one whose lines must count toward coverage ends by itself instead (a daemon by `shutdown` or a drain waited out, a file-fed device with its daemon, a standing one by a stop signal): a killed process writes no profile; `Started` kills what the `launchctl` stub started (its pids under `loaded/` and in `holder`, each checked to be this build), whose `bootout` and `kickstart` wait for the process to exit as launchd's do, so a new daemon never meets the old one's lock; every command run to its end goes through `bounded`, killed and named past 60 s |
-| `docs/index.html` | the design page: what rift is today and what it will be |
+| `docs/index.html` | the design page: what rift is and what comes next |
 | `docs/protocol.html` | the wire contract, protocol 1 |
 
 ## Contract
@@ -150,7 +150,7 @@ profile.
 The design is `docs/index.html#mouth`, the wire `docs/protocol.html#plays`. The daemon holds no
 audio: `Live.plays` holds per mouth track at most one open `Play` (its `given`, the mouth's run
 under way, whether it was ended or hushed), `Live.ended` each mouth's last play's last line. A
-give is passed under the topic `<track>>`, a playing device's queue of its own beside `ears`, so a
+give is passed under the topic `<track>>`, beside `ears` on the device's one queue, so a
 full one is dropped by `fan` as a slow feed is; its reply waits on `SLACK`, the one `Condvar` every
 change to a play wakes, while `given` less taken reaches `$RIFT_AHEAD_MS`, so a giver is seen to
 leave only once that wait ends, the stall rule at the latest. A give is taken only while its play
