@@ -448,9 +448,9 @@
     <li><strong>The standing mouth.</strong> <code class="code">rift setup</code> installs
       <code class="code">dev.gigantic.rift.mouth</code> beside the ear: <code class="code">rift device
       mouth &lt;host&gt; --speaker</code> from a copy of its own,
-      <code class="code">~/.local/libexec/rift/mouth</code> (the ear's stays where its microphone
-      grant is), so a rollback leaves the mouth on a release that knows it, idling on the daemon
-      with its backoff. <code class="code">&lt;host&gt;</code> is the ear's, so its track
+      <code class="code">~/.local/libexec/rift/mouth</code>, a path no setup older than the mouth
+      writes (the ear's stays where its microphone grant is), so a rollback leaves the mouth on a
+      release that knows it, idling on an older daemon with its backoff. <code class="code">&lt;host&gt;</code> is the ear's, so its track
       is <code class="code">mouth-&lt;host&gt;</code>; <code class="code">KeepAlive</code>. Booted out
       with the ear before the daemon is touched, its copy and plist written only once the daemon
       and the ear are good, then loaded afresh and ready when the daemon lists its track, its held
