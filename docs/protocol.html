@@ -144,7 +144,7 @@
         <tr><td class="table-mono">pong</td><td class="table-mono">{"op":"pong","ping":1764000000000000,"t":81234000}</td><td>a device's answer to a <a href="#devices">ping</a>; none</td></tr>
         <tr><td class="table-mono">quiet</td><td class="table-mono">{"on":true,"op":"quiet"}</td><td><code class="code">{"changed":true,"ok":true,"seq":13}</code>; the value it already has appends nothing and answers <code class="code">"changed":false</code> with the current <code class="code">seq</code></td></tr>
         <tr><td class="table-mono">read</td><td class="table-mono">{"from":1764000000000000,"op":"read","to":1764000010000000,"track":"ear-desk"}</td><td><code class="code">{"ok":true}</code>, then <a href="#readers">the range</a>, then end of stream</td></tr>
-        <tr><td class="table-mono">shutdown</td><td class="table-mono">{"op":"shutdown"}</td><td><code class="code">{"ok":true}</code>, then the daemon drains and exits 0</td></tr>
+        <tr><td class="table-mono">shutdown</td><td class="table-mono">{"op":"shutdown"}</td><td><code class="code">{"ok":true}</code>, then the daemon drains and exits 0, and the agent does not respawn it</td></tr>
         <tr><td class="table-mono">sound</td><td class="table-mono">{"from":0,"op":"sound","play":3,"samples":9600,"t":81234567}</td><td>a playing mouth's: the run so far of the play's samples its output took back to back; none</td></tr>
       </tbody>
     </table>
