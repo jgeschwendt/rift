@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://gigantic.dev/ui/docs.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23476349'/%3E%3Cpath d='M11.5 9.5A5 5 0 0 1 6.5 4.5 5 5 0 1 0 11.5 9.5Z' fill='white'/%3E%3C/svg%3E" />
 </head>
-<body>
+<body data-page="protocol">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <!-- Phosphor Icons (regular), MIT (c) 2023 Phosphor Icons — via jgeschwendt/ui icons/ -->
 <symbol id="ph-circle-half" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></symbol>
@@ -62,7 +62,7 @@
   </nav>
 </header>
 
-<section class="docs-section" id="transport">
+<section class="docs-section" id="transport" data-component="transport">
   <header>
     <h2 class="h2">Transport</h2>
   </header>
@@ -74,7 +74,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="framing">
+<section class="docs-section" id="framing" data-component="framing">
   <header>
     <h2 class="h2">Framing</h2>
   </header>
@@ -86,7 +86,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="hello">
+<section class="docs-section" id="hello" data-component="hello">
   <header>
     <h2 class="h2">Hello</h2>
   </header>
@@ -116,7 +116,7 @@
     <code class="code">-dirty</code> over uncommitted work.</p>
 </section>
 
-<section class="docs-section" id="requests">
+<section class="docs-section" id="requests" data-component="requests">
   <header>
     <h2 class="h2">Requests</h2>
   </header>
@@ -176,7 +176,7 @@
   </div>
 </section>
 
-<section class="docs-section" id="events">
+<section class="docs-section" id="events" data-component="events">
   <header>
     <h2 class="h2">Events</h2>
   </header>
@@ -212,7 +212,7 @@
     an event or a reply, a new op, a new error code. Clients ignore kinds and fields they do not know.</p>
 </section>
 
-<section class="docs-section" id="log">
+<section class="docs-section" id="log" data-component="log">
   <header>
     <h2 class="h2">The log</h2>
   </header>
@@ -231,7 +231,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="feed">
+<section class="docs-section" id="feed" data-component="feed">
   <header>
     <h2 class="h2">Feed</h2>
   </header>
@@ -250,7 +250,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="stream">
+<section class="docs-section" id="stream" data-component="stream">
   <header>
     <h2 class="h2">The stream</h2>
   </header>
@@ -271,7 +271,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="devices">
+<section class="docs-section" id="devices" data-component="devices">
   <header>
     <h2 class="h2">Devices</h2>
   </header>
@@ -309,7 +309,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="plays">
+<section class="docs-section" id="plays" data-component="plays">
   <header>
     <h2 class="h2">Plays</h2>
     <p class="docs-note">A client, the giver, gives audio to the daemon for a mouth; the daemon passes it to the device streaming that mouth's track, which
@@ -424,7 +424,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="audio">
+<section class="docs-section" id="audio" data-component="audio">
   <header>
     <h2 class="h2">Audio on disk</h2>
   </header>
@@ -452,7 +452,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="readers">
+<section class="docs-section" id="readers" data-component="readers">
   <header>
     <h2 class="h2">Readers</h2>
   </header>
@@ -469,7 +469,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="clients">
+<section class="docs-section" id="clients" data-component="clients">
   <header>
     <h2 class="h2">Client rules</h2>
   </header>
@@ -497,7 +497,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="engines">
+<section class="docs-section" id="engines" data-component="engines">
   <header>
     <h2 class="h2">Engines</h2>
     <p class="docs-note">An engine is a client that does one kind of work on one track and reports

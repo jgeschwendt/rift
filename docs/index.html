@@ -25,7 +25,7 @@
 .figure .rf-core { fill: var(--ui-surface-raised); stroke: var(--ui-accent); stroke-width: 2; }
 </style>
 </head>
-<body>
+<body data-page="rift">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <!-- Phosphor Icons (regular), MIT (c) 2023 Phosphor Icons — via jgeschwendt/ui icons/ -->
 <symbol id="ph-circle-half" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></symbol>
@@ -81,7 +81,7 @@
   </nav>
 </header>
 
-<section class="docs-section" id="daemon">
+<section class="docs-section" id="daemon" data-component="daemon">
   <header>
     <h2 class="h2">The daemon</h2>
   </header>
@@ -106,7 +106,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="stream">
+<section class="docs-section" id="stream" data-component="stream">
   <header>
     <h2 class="h2">The stream</h2>
     <p class="docs-note">Mechanical: it carries sound onto one timeline, keeps it a while and
@@ -202,7 +202,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="microphone">
+<section class="docs-section" id="microphone" data-component="microphone">
   <header>
     <h2 class="h2">The microphone</h2>
     <p class="docs-note"><code class="code">rift device ear &lt;name&gt; --mic [&lt;microphone&gt;]</code>, macOS only
@@ -271,7 +271,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="identity">
+<section class="docs-section" id="identity" data-component="identity">
   <header>
     <h2 class="h2">Identity</h2>
     <p class="docs-note">macOS grants the microphone to a program outside an app bundle by its
@@ -327,7 +327,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="mouth">
+<section class="docs-section" id="mouth" data-component="mouth">
   <header>
     <h2 class="h2">The mouth</h2>
     <p class="docs-note"><code class="code">rift device mouth &lt;name&gt; --speaker</code>, macOS only (CoreAudio through cpal; on Linux it exits 2 saying
@@ -483,7 +483,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="path">
+<section class="docs-section" id="path" data-component="path">
   <header>
     <h2 class="h2">The path</h2>
     <p class="docs-note">In the order sound crosses it. Every stage writes its
@@ -552,7 +552,7 @@
   </div>
 </section>
 
-<section class="docs-section" id="engines">
+<section class="docs-section" id="engines" data-component="engines">
   <header>
     <h2 class="h2">Engines</h2>
     <p class="docs-note">The work that reads sound and the work that makes it are engines: programs on rift's socket,
@@ -762,7 +762,7 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
   </ul>
 </section>
 
-<section class="docs-section" id="next">
+<section class="docs-section" id="next" data-component="next">
   <header>
     <h2 class="h2">Next</h2>
   </header>
@@ -787,7 +787,7 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
   </ol>
 </section>
 
-<section class="docs-section" id="priority">
+<section class="docs-section" id="priority" data-component="priority">
   <header>
     <h2 class="h2">Priority</h2>
     <p class="docs-note">Every launchd job rift writes (the daemon, the ear, the mouth and each engine)
@@ -817,7 +817,7 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
     setup.</p>
 </section>
 
-<section class="docs-section" id="paths">
+<section class="docs-section" id="paths" data-component="paths">
   <header>
     <h2 class="h2">Paths</h2>
   </header>
@@ -847,7 +847,7 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
   </div>
 </section>
 
-<section class="docs-section" id="environment">
+<section class="docs-section" id="environment" data-component="environment">
   <header>
     <h2 class="h2">Environment</h2>
   </header>
@@ -878,7 +878,7 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
   </div>
 </section>
 
-<section class="docs-section" id="cli">
+<section class="docs-section" id="cli" data-component="cli">
   <header>
     <h2 class="h2">Command line</h2>
     <p class="docs-note">Releases come from <code class="code">.github/workflows/release.yaml</code>, one per
@@ -916,7 +916,7 @@ mise run dist                           # a checkout: this host's release archiv
   </div>
 </section>
 
-<section class="docs-section" id="gate-spans">
+<section class="docs-section" id="gate-spans" data-component="gate-spans">
   <header>
     <h2 class="h2">Gate spans</h2>
     <p class="docs-note">A <code class="code">mise run check</code> is one OpenTelemetry trace through
