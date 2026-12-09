@@ -30,7 +30,7 @@
           "text": "one instance, by an exclusive flock on run/serve.lock opened append, never create, so a second instance cannot even truncate the lock file",
           "verified": {
             "digest": "b66fe4ada5a274d4841367df9dc40ae06f2a17db9dfe8f222c84174c1c8ab7af",
-            "sha": "8d2f37e51c294bcd315b33cd613de23ccddf98b7"
+            "sha": "718f6a3b75fa623759a660ae849b9756e957224d"
           }
         },
         {
@@ -42,7 +42,7 @@
           "text": "the socket lives in a run/ directory the daemon creates 0700 and checks is this user's and closed to group and other, else it refuses and removes the socket",
           "verified": {
             "digest": "b66fe4ada5a274d4841367df9dc40ae06f2a17db9dfe8f222c84174c1c8ab7af",
-            "sha": "8d2f37e51c294bcd315b33cd613de23ccddf98b7"
+            "sha": "718f6a3b75fa623759a660ae849b9756e957224d"
           }
         },
         {
@@ -54,7 +54,7 @@
           "text": "the daemon arms SIGHUP, SIGINT and SIGTERM before anything else in its boot, so a stop during the boot waits for the drain and never kills",
           "verified": {
             "digest": "b66fe4ada5a274d4841367df9dc40ae06f2a17db9dfe8f222c84174c1c8ab7af",
-            "sha": "8d2f37e51c294bcd315b33cd613de23ccddf98b7"
+            "sha": "718f6a3b75fa623759a660ae849b9756e957224d"
           }
         }
       ],

@@ -26,6 +26,7 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-llvm-cov@0.9.1
+      # the steps of mise.toml's check:steps, run bare, never through `mise run check`
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       # mise.toml's cover task: src/mic.rs and src/speaker.rs open a real microphone or output,

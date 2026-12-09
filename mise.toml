@@ -8,8 +8,11 @@ rust = "1.94.0"
 # engines/transcribe's Python and its lock
 uv = "0.13.10"
 
-# one trace per run: `check` is the root floodgate span, `check:steps` its children, each
-# step a span (.mise/tasks/span); plain when floodgate is not installed
+# one OpenTelemetry trace per run, so floodgate's page shows which steps cost the time and CPU:
+# `check` only wraps `check:steps` in the root floodgate span, each step a child span through
+# `mise run span -- <name> [--attr k=v]… -- <cmd…>` (.mise/tasks/span), which runs the command
+# plain when floodgate is not on PATH. A step added bare is time no span explains.
+# check-engines, a separate gate, is not spanned; CI runs the steps bare (ci.yaml)
 [tasks.check]
 description = "the gate hk's pre-push runs: fmt, clippy, 100 % line coverage, the stele graph"
 run = "mise run span -- check -- mise run check:steps"
