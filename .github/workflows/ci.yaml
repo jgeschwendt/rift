@@ -36,7 +36,7 @@ jobs:
       - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
         with:
           install: false
-      - run: curl -fsSL https://raw.githubusercontent.com/jgeschwendt/stele/c7882176f321809064205db5b6474827834c5a34/scripts/install.sh | bash -s v0.3.0
+      - run: curl -fsSL https://raw.githubusercontent.com/jgeschwendt/stele/0fbcba6d8547a9a1197dfdab7b700b5d720706a2/scripts/install.sh | bash -s v0.4.0
       - run: ~/.local/bin/stele check
       - run: ~/.local/bin/stele emit --check
     # the suite takes about a minute: a hang is a red check with its log, never a lost runner
