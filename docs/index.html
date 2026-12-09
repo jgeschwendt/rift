@@ -9,30 +9,23 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23476349'/%3E%3Cpath d='M11.5 9.5A5 5 0 0 1 6.5 4.5 5 5 0 1 0 11.5 9.5Z' fill='white'/%3E%3C/svg%3E" />
 <style>
 /* the figures: static svg, tokens only */
-#stream-figure .figure-scroll { overflow-x: auto; }
-#stream-figure svg { display: block; height: auto; max-width: 100%; min-width: 700px; }
-#stream-figure .st-arrow { fill: none; stroke: var(--ui-fg-muted); stroke-width: 1.5; }
-#stream-figure .st-box { fill: var(--ui-surface); stroke: var(--ui-border); }
-#stream-figure .st-clock { stroke: var(--ui-accent); stroke-width: 2; }
-#stream-figure .st-edge { stroke: var(--ui-fg-muted); stroke-dasharray: 4 3; }
-#stream-figure .st-gone { fill: var(--ui-surface); stroke: var(--ui-border); stroke-dasharray: 3 3; }
-#stream-figure .st-head { fill: var(--ui-fg-muted); }
-#stream-figure .st-hole { stroke: var(--ui-fg-muted); stroke-dasharray: 2 3; stroke-width: 1.5; }
-#stream-figure .st-label { fill: var(--ui-fg-muted); font-family: var(--ui-font-sans); font-size: 12px; }
-#stream-figure .st-name { fill: var(--ui-fg); font-family: var(--ui-font-mono); font-size: 13px; }
-#stream-figure .st-open { fill: var(--ui-surface); stroke: var(--ui-border-strong); }
-#stream-figure .st-seg { fill: var(--ui-surface-raised); stroke: var(--ui-border-strong); }
-#path-figure .figure-scroll { overflow-x: auto; }
-#path-figure svg { display: block; height: auto; max-width: 100%; min-width: 700px; }
-#path-figure .rf-arrow { fill: none; stroke: var(--ui-fg-muted); stroke-width: 1.5; }
-#path-figure .rf-box { fill: var(--ui-surface); stroke: var(--ui-border); }
-#path-figure .rf-core { fill: var(--ui-surface-raised); stroke: var(--ui-accent); stroke-width: 2; }
-#path-figure .rf-head { fill: var(--ui-fg-muted); }
-#path-figure .rf-label { fill: var(--ui-fg-muted); font-family: var(--ui-font-sans); font-size: 12px; }
-#path-figure .rf-name { fill: var(--ui-fg); font-family: var(--ui-font-mono); font-size: 13px; }
+.figure-scroll { overflow-x: auto; }
+.figure svg { display: block; height: auto; max-width: 100%; min-width: 700px; }
+.figure .st-arrow, .figure .rf-arrow { fill: none; stroke: var(--ui-fg-muted); stroke-width: 1.5; }
+.figure .st-box, .figure .rf-box { fill: var(--ui-surface); stroke: var(--ui-border); }
+.figure .st-clock { stroke: var(--ui-accent); stroke-width: 2; }
+.figure .st-edge { stroke: var(--ui-fg-muted); stroke-dasharray: 4 3; }
+.figure .st-gone { fill: var(--ui-surface); stroke: var(--ui-border); stroke-dasharray: 3 3; }
+.figure .st-head, .figure .rf-head { fill: var(--ui-fg-muted); }
+.figure .st-hole { stroke: var(--ui-fg-muted); stroke-dasharray: 2 3; stroke-width: 1.5; }
+.figure .st-label, .figure .rf-label { fill: var(--ui-fg-muted); font-family: var(--ui-font-sans); font-size: 12px; }
+.figure .st-name, .figure .rf-name { fill: var(--ui-fg); font-family: var(--ui-font-mono); font-size: 13px; }
+.figure .st-open { fill: var(--ui-surface); stroke: var(--ui-border-strong); }
+.figure .st-seg { fill: var(--ui-surface-raised); stroke: var(--ui-border-strong); }
+.figure .rf-core { fill: var(--ui-surface-raised); stroke: var(--ui-accent); stroke-width: 2; }
 </style>
 </head>
-<body data-page="rift">
+<body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <!-- Phosphor Icons (regular), MIT (c) 2023 Phosphor Icons — via jgeschwendt/ui icons/ -->
 <symbol id="ph-circle-half" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></symbol>
@@ -88,13 +81,13 @@
   </nav>
 </header>
 
-<section class="docs-section" id="daemon" data-component="daemon">
+<section class="docs-section" id="daemon">
   <header>
     <h2 class="h2">The daemon</h2>
   </header>
   <ul class="stack">
-    <li><strong>One instance.</strong> An exclusive <code class="code">flock</code> held for the
-      process's life; a second <code class="code">serve</code> is refused and logged.</li>
+    <li><strong>One instance.</strong> An exclusive <code class="code">flock</code> held for
+      life; a second <code class="code">serve</code> is refused and logged.</li>
     <li><strong>The socket.</strong> A unix socket in a 0700 directory the daemon checks is this user's,
       speaking NDJSON: a hello with a protocol number, then <code class="code">health</code>,
       <code class="code">quiet</code>, <code class="code">feed</code>, <code class="code">shutdown</code>
@@ -102,11 +95,9 @@
     <li><strong>The event log.</strong> <code class="code">events.ndjson</code>, the durable state
       beside the audio: each event appended whole before any client hears of it. A restart re-derives
       everything from it, a torn last line cut off.</li>
-    <li><strong>The stream.</strong> <a href="#stream">Below</a>: devices, tracks, one clock,
-      segments, holes, a window, an archive, readers.</li>
     <li><strong>The feed.</strong> A connection replays the log from a position and stays live, one
-      gapless sequence; a client that falls 1024 events behind is dropped and resumes from its
-      last position.</li>
+      gapless sequence; a client 1024 events behind is dropped and resumes from its last
+      position.</li>
     <li><strong>Quiet.</strong> One switch, logged as an event, kept across restarts: on, it hushes
       every play and refuses new ones (<a href="#mouth">the mouth</a>).</li>
     <li><strong>A clean stop.</strong> SIGTERM, SIGINT, SIGHUP and the shutdown request drain alike:
@@ -115,11 +106,11 @@
   </ul>
 </section>
 
-<section class="docs-section" id="stream" data-component="stream">
+<section class="docs-section" id="stream">
   <header>
     <h2 class="h2">The stream</h2>
-    <p class="docs-note">Mechanical: it carries sound onto one timeline and keeps it a while, and
-      decides nothing about what the sound is. The wire is <a href="protocol.html#stream">the
+    <p class="docs-note">Mechanical: it carries sound onto one timeline, keeps it a while and
+      decides nothing about what it is. The wire is <a href="protocol.html#stream">the
       protocol's</a>.</p>
   </header>
   <figure class="figure" id="stream-figure">
@@ -189,8 +180,8 @@
     </div>
     <figcaption>Sample: three devices become three tracks on the daemon's one clock, each cut into
       10 s segments as frames arrive; the hall's device dropped for a few seconds, a hole that holds
-      no file and reads as silence. Segments behind the window's trailing edge (dashed) leave
-      <code class="code">audio/</code> for the archive, or are deleted when none is set.</figcaption>
+      no file and reads as silence. Dashed segments, behind the window's trailing edge, have left
+      <code class="code">audio/</code>.</figcaption>
   </figure>
   <ul class="stack">
     <li><strong>Devices.</strong> A device is a client of the socket, never inside the daemon: it
@@ -198,9 +189,9 @@
       the daemon's clock pings, and streams 20 ms frames stamped on its own clock.</li>
     <li><strong>One clock.</strong> The daemon measures each device's offset by ping on connect and
       again as it streams, and places every frame on its own timeline; events carry that time.</li>
-    <li><strong>On disk.</strong> Each track's frames append to 10 s segments, each closed one an
-      event; a gap is a hole event and writes nothing. After a kill the next boot cuts a torn segment
-      to whole frames and closes it: a restart loses at most the frames not yet written.</li>
+    <li><strong>On disk.</strong> Each closed segment is an event, each gap a hole event. After a
+      kill the next boot cuts a torn segment to whole frames and closes it: a restart loses at most
+      the frames not yet written.</li>
     <li><strong>The ears.</strong> One switch opens and closes the stream, kept across restarts;
       closed, devices stay connected and are told, and their frames are refused.</li>
     <li><strong>Window and archive.</strong> A window (default 600 s) and an optional archive
@@ -211,7 +202,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="microphone" data-component="microphone">
+<section class="docs-section" id="microphone">
   <header>
     <h2 class="h2">The microphone</h2>
     <p class="docs-note"><code class="code">rift device ear &lt;name&gt; --mic [&lt;microphone&gt;]</code>, macOS only
@@ -225,8 +216,8 @@
       never follows the default. A Bluetooth default (CoreAudio's transport type, Bluetooth or
       Bluetooth LE) is not opened: opening a headset's microphone puts it in call mode, degrading
       all it plays while the ears are on, so the unpinned ear hears the Mac's built-in input
-      instead, its segments naming it, and the rule is applied again at every change of the
-      default, with the usual hole and new name; a Mac with no built-in input hears the Bluetooth
+      instead, its segments naming it, the rule applied again at every change of the
+      default; a Mac with no built-in input hears the Bluetooth
       default rather than nothing. Each such choice is one stderr line, said when it starts. A
       pinned name is opened whatever its transport. An input not present (the named one, or no default at all) is one
       stderr line listing the inputs present, then a wait: it opens when the input appears, and
@@ -237,8 +228,8 @@
       hears.</li>
     <li><strong>One microphone a segment.</strong> Every frame names its microphone; a change closes
       the open segment, and the next opens with a hole and carries the new name, as do its
-      <code class="code">segment</code> event and the archive's index line. The recorded audio
-      separates by microphone with no guessing (<a href="protocol.html#devices">the protocol</a>).</li>
+      <code class="code">segment</code> event and the archive's index line, so the recorded audio
+      separates by microphone (<a href="protocol.html#devices">the protocol</a>).</li>
     <li><strong>Conversion.</strong> Channel 0 of whatever the input delivers (a sum of channels
       would cancel or clip), through a Hann-windowed sinc low-pass under 7 kHz, a millisecond each
       side, then read at 16 kHz between the filtered samples; 16-bit, 20 ms frames from its first
@@ -273,22 +264,21 @@
       ear &lt;host&gt; --mic</code> run from <a href="#identity">its fixed copy</a>, <code class="code">&lt;host&gt;</code> the Mac's
       local host name (<code class="code">scutil --get LocalHostName</code>, set in Sharing and never
       renamed by a network) lowercased, so its track, <code class="code">ear-&lt;host&gt;</code>, is
-      the Mac's for good; renaming the Mac starts a new track at the next setup. It follows the
-      default input by the rule above, holds no microphone while the ears are off, and shows among the devices of
+      the Mac's for good; renaming the Mac starts a new track at the next setup. It shows among the devices of
       <code class="code">rift status</code>. To opt out, <code class="code">launchctl disable
       gui/$(id -u)/dev.gigantic.rift.ear</code>: setup then writes its plist and leaves it
       unloaded.</li>
   </ul>
 </section>
 
-<section class="docs-section" id="identity" data-component="identity">
+<section class="docs-section" id="identity">
   <header>
     <h2 class="h2">Identity</h2>
     <p class="docs-note">macOS grants the microphone to a program outside an app bundle by its
       path, and checks the program's code signature against the grant: a new path is asked again,
-      and so is a new signature at the same path. The microphone's grant belongs to the standing
-      ear's program, <code class="code">~/.local/libexec/rift/rift</code>, one path every release
-      shares, signed by a certificate of rift's own, so it is asked for once. A
+      and so is a new signature at the same path. So the standing ear's program is
+      <code class="code">~/.local/libexec/rift/rift</code>, one path every release
+      shares, signed by a certificate of rift's own, and is asked for once. A
       <code class="code">rift device ear --mic</code> run by hand from a terminal is the terminal's
       to grant, not rift's.</p>
   </header>
@@ -297,10 +287,10 @@
       (<code class="code">~/.local/share/hotswap/rift/&lt;version&gt;/rift</code>), which an upgrade
       changes and the prune deletes, so the ear never runs from there (observed 2026-11-26 · an
       upgrade, same identity, asked again for the new path). Once the release is signed, setup
-      copies it to <code class="code">~/.local/libexec/rift/rift</code>, outside hotswap's tree and
+      copies it to the fixed path, outside hotswap's tree and
       named <code class="code">rift</code>, the name System Settings shows, by a temp file renamed
-      over it so a running ear keeps the file it mapped; when the copy is already the release byte
-      for byte it is left as it is. The daemon opens no microphone and runs from the link.</li>
+      over it so a running ear keeps the file it mapped; a copy already the release byte
+      for byte is left. The daemon opens no microphone and runs from the link.</li>
     <li><strong>The Info.plist.</strong> Linked into the binary on macOS
       (<code class="code">__TEXT,__info_plist</code>): <code class="code">CFBundleIdentifier</code>
       <code class="code">dev.gigantic.rift</code>, <code class="code">CFBundleName</code>
@@ -321,7 +311,7 @@
       against the signature it last recorded for it, and updates that record only after a launch:
       a kickstart onto a re-signed release is refused, and stays refused through every later
       kickstart, while a bootout then a bootstrap starts it at once (observed 2026-11-25). So a run
-      that re-signs the release reloads the agent instead of kickstarting it, and so does an agent
+      that re-signs the release reloads the agent, never kickstarts it, as it does an agent
       loaded at login: it carries a managed launch constraint (<code class="code">launchctl print</code>
       says <code class="code">managed LWCR</code>) that a swap invalidates and a kickstart keeps.
       Any load not ready within
@@ -337,7 +327,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="mouth" data-component="mouth">
+<section class="docs-section" id="mouth">
   <header>
     <h2 class="h2">The mouth</h2>
     <p class="docs-note"><code class="code">rift device mouth &lt;name&gt; --speaker</code>, macOS only (CoreAudio through cpal; on Linux it exits 2 saying
@@ -385,10 +375,9 @@
       <code class="code">fidelity</code> in the suite holds 85 dB and the fold-back silent). Then
       written to every channel; no gain, the system's volume alone. The track is made from what
       the output took, by the ear's own converter to 16 kHz.</li>
-    <li><strong>Where audio waits.</strong> In the mouth alone: the daemon passes each give on as it
-      reads it and holds none, and withholds the give's reply while the mouth holds
-      <code class="code">$RIFT_AHEAD_MS</code> (200) or more of it untaken, so a giver faster than real
-      time is paced by its replies and the mouth holds at most that plus one give (16 KiB). A hush
+    <li><strong>Where audio waits.</strong> In the mouth alone: the daemon holds none and paces
+      the giver by its replies (<a href="protocol.html#plays">giving</a>), so the mouth holds at most
+      <code class="code">$RIFT_AHEAD_MS</code> (200) plus one give (16 KiB). A hush
       drops that queue in one place; a queue in the daemon would still need the mouth's dropped, and
       would be memory a restart loses either way. A run begins on a cushion: with nothing converted
       queued, as a play starts or once its mouth has run dry, the mouth waits until it holds
@@ -404,21 +393,15 @@
       <code class="code">sound</code> event's, is when it began. The last 32 samples wait for the play's <code class="code">end</code>, which
       the interpolation needs, so an <code class="code">end</code> held up past what the mouth holds
       splits off a run of them; the last sample stands for what is past it, so a play run to its end
-      counts every given sample played. The daemon's queue to the mouth is the mouth's alone; one
-      full, a mouth not reading, is dropped as a slow feed is and its play ends. A play given nothing
-      ends at once at its <code class="code">end</code> or its hush; a give after either is refused
-      and the mouth ignores one for a play it has ended. A mouth that owes progress (a giver's pause
-      owes none) and reports none, counted from its last report, give or
-      <code class="code">end</code>, for <code class="code">$RIFT_STALL_MS</code> (15 s) has its play ended
-      <code class="code">mouth</code> and its giver answered.</li>
+      counts every given sample played. A full queue, a play given nothing and a mouth stalled
+      <code class="code">$RIFT_STALL_MS</code> (15 s) are <a href="protocol.html#plays">the
+      protocol's</a>.</li>
     <li><strong>Stamping.</strong> From the output's callback: this device's clock in the callback
       plus the latency cpal reports for it (the I/O buffer plus CoreAudio's device latency and safety
       offset), so a sample's time is when it sounds, never when it was given. A run's start is its
-      first sample's; its track's frames are cut on one 20 ms grid from the open, stamped by sample
-      count and rebased past 100 ms as an ear's, and sent once each has sounded. A frame with none of
-      a play's samples is not sent, so the silence between plays is a hole, logged at the next play's
-      first frame. The frame holding a play's last sample is filled with silence and queued as the
-      play ends, and the mouth says <code class="code">done</code> only once it is sent, so the
+      first sample's; <a href="protocol.html#plays">its track's frames</a> are stamped by sample
+      count and rebased past 100 ms as an ear's. The mouth says <code class="code">done</code> only
+      once the frame holding a play's last sample is sent, so the
       daemon closes the mouth's open segment at <code class="code">done</code> and no segment is left
       open across the silence to outlive the window; <code class="code">done</code>, and with it the
       hush's reply, waits for that frame to sound, up to 20 ms plus the output's latency, while the
@@ -431,15 +414,14 @@
       <code class="code">absent</code>, refused at once rather than held for it.</li>
     <li><strong>Hush, quiet and the ears.</strong> <code class="code">rift hush &lt;track&gt;</code>
       ends one mouth's play at once: the mouth drops its queue, and what the callback already took
-      still sounds and is counted played. <code class="code">rift quiet on</code> is the standing
-      switch over every mouth: it hushes each open play (reason <code class="code">quiet</code>) and
+      still sounds and is counted played. <code class="code">rift quiet on</code> hushes each open
+      play (reason <code class="code">quiet</code>) and
       refuses new ones until off; off resumes nothing. The ears switch only the recording: closed, a
       mouth plays on and sends no frames.</li>
     <li><strong>A giver that leaves.</strong> Its play is hushed (<code class="code">left</code>): a
       play's tail sounds only once its giver vouched for it with <code class="code">end</code>, and
       what that drops is at most what the mouth held. <code class="code">rift play</code> stopped by
-      a signal ends this way, at once. One that leaves after <code class="code">end</code> leaves its
-      play to play out. A giver whose reply is withheld is seen to leave once the mouth takes enough
+      a signal ends this way, at once. A giver whose reply is withheld is seen to leave once the mouth takes enough
       to answer it, or a hush or the stall rule ends the play.</li>
     <li><strong>It stands.</strong> As the ear: a connection that ends or a daemon that is down is
       waited out a poll, a refusal said once on stderr, the wait doubled to 64 polls, and SIGTERM,
@@ -472,7 +454,7 @@
       <thead><tr><th>failure mid-play</th><th>what happens</th><th>on disk after</th></tr></thead>
       <tbody>
         <tr><td>the mouth dies</td><td>its queue goes with it; the play ends <code class="code">mouth</code> at its last report, launchd respawns it, nothing resumes</td><td>every run up to the last report, short by at most 20 ms plus the output's latency</td></tr>
-        <tr><td>the daemon drains</td><td>each play hushed in turn inside <code class="code">$RIFT_DRAIN_MS</code>, one not answered by then ended at its last report, each logged <code class="code">stop</code> before <code class="code">stop</code>; the mouth drops its queue as the connection goes</td><td>all of it</td></tr>
+        <tr><td>the daemon drains</td><td>each play hushed in turn inside <code class="code">$RIFT_DRAIN_MS</code> and logged <code class="code">stop</code> (<a href="protocol.html#plays">lost and re-derived</a>); the mouth drops its queue as the connection goes</td><td>all of it</td></tr>
         <tr><td>the daemon is killed</td><td>the mouth drops its queue as the connection goes; each giver's ends with an unknown outcome</td><td>the <code class="code">play</code> and its closed runs; the next boot logs <code class="code">played</code> <code class="code">lost</code>, the run under way not derivable but from the mouth's frames, when the ears were open</td></tr>
         <tr><td>the output vanishes</td><td>its queue kept; the next default opened, playing on with a new run, begun on its lead as any, a hole and the new <code class="code">speaker</code> in the track; no output, a wait and a paced giver, ended <code class="code">mouth</code> by the stall rule past <code class="code">$RIFT_STALL_MS</code></td><td>all of it; samples the old output took and had not sounded count as played</td></tr>
         <tr><td>the output fails, still listed</td><td>its open ended, said, opened again a poll on, playing on with a new run; stuck past <code class="code">$RIFT_STALL_MS</code>, the play ended <code class="code">mouth</code></td><td>all of it, as above</td></tr>
@@ -501,10 +483,10 @@
   </ul>
 </section>
 
-<section class="docs-section" id="path" data-component="path">
+<section class="docs-section" id="path">
   <header>
     <h2 class="h2">The path</h2>
-    <p class="docs-note">The audio path, in the order sound crosses it. Every stage writes its
+    <p class="docs-note">In the order sound crosses it. Every stage writes its
       results to the same log, so a client reads the sound as events.</p>
   </header>
   <figure class="figure" id="path-figure">
@@ -562,7 +544,7 @@
       <tbody>
         <tr><td>① devices</td><td>clients of the socket, each an ear or a mouth: a file player and, on macOS, <a href="#microphone">the microphone</a> and <a href="#mouth">the mouth</a>, each standing as a launchd job of its own that every setup installs</td></tr>
         <tr><td>② one stream</td><td>every track on the daemon's clock, so a moment means the same instant on every track (<a href="#stream">the stream</a>)</td></tr>
-        <tr><td>③ voices</td><td>who spoke when, voices speaking at once included, each an enrolled voice's label with a score of evidence (null when not identified) or a number for one not enrolled, by a talkers <a href="#engines">engine</a></td></tr>
+        <tr><td>③ voices</td><td>who spoke when, voices speaking at once included, by a talkers <a href="#engines">engine</a></td></tr>
         <tr><td>④ words</td><td>the track's speech transcribed to words, each with its start and end on that clock, by <a href="#engines">engines</a>: echo, then turn and words; a client joins words to voices by time</td></tr>
         <tr><td>⑤ playback</td><td>audio a client gives played on <a href="#mouth">a mouth</a>, or text spoken by a speech <a href="#engines">engine</a>, hushed at once, a play's runs logged in the giver's own sample count</td></tr>
       </tbody>
@@ -570,11 +552,10 @@
   </div>
 </section>
 
-<section class="docs-section" id="engines" data-component="engines">
+<section class="docs-section" id="engines">
   <header>
     <h2 class="h2">Engines</h2>
-    <p class="docs-note">The work that reads sound (the echo stage, voice
-      and turns, words) and the work that makes it (speech) are engines: programs on rift's socket,
+    <p class="docs-note">The work that reads sound and the work that makes it are engines: programs on rift's socket,
       each of one kind on one track, swapped while the daemon runs. Models come and go; the daemon,
       its clock, its log and its checks stay. The wire is <a href="protocol.html#engines">the
       protocol's engines</a>.</p>
@@ -604,13 +585,9 @@
       two devices on one track would; comparing engines is done on a second track or offline, by
       reading the same audio.</li>
     <li><strong>A result is a claim, its form checked, never its truth.</strong> Any process of the
-      socket's user may take a free kind's slot (before its job starts, during a respawn or a swap)
-      and report what it likes under a <code class="code">name</code> of its own choosing, so a
-      label, a transcript, a turn or a mask is the word of whichever process held the slot. The
-      boundary is same-user access to the 0700 socket directory; within it a client can see a
-      change of engine, the <code class="code">engine</code> events and their
-      <code class="code">name</code>, and verify nothing more (<a href="protocol.html#engines">the
-      protocol</a>).</li>
+      socket's user may take a free kind's slot (before its job starts, during a respawn or a swap),
+      so a label, a transcript, a turn or a mask is the word of whichever process held the slot. The
+      boundary is same-user access to the 0700 socket directory (<a href="protocol.html#engines">trust</a>).</li>
     <li><strong>Engines carry no clock.</strong> They read frames already on the daemon's clock and
       report times off them, so there are no pings, and a report past what the engine was given is
       refused: no engine can claim audio it never heard.</li>
@@ -652,20 +629,16 @@
     <li><strong>Nobody is said, never inferred.</strong> A span with no talkers is the only way to
       say nobody spoke; time no span covers is unknown, so a client tells "nobody" from "unknown"
       and "not yet" by values, and the daemon need not hold an engine to tiling. The latest end is
-      the engine's settled reach. Speech at once is one span naming each voice: spans never
-      overlap, as finals, none is empty, and a change in who speaks is a new span, so overlap
+      the engine's settled reach. Speech at once is one span naming each voice, a change in who speaks a new span, so overlap
       needs no rule of its own.</li>
     <li><strong>An enrolled voice's id is its label; any other is a number for one
       connection.</strong> The label is what the engine was configured with, stable across
       reconnects and boots while its profile stands; an unknown voice is an integer from 1 per
-      connection, since a diarizer's slots mean nothing to its next process. The JSON type tells the
-      two apart, and a label starts with a letter, so none can pass for an unknown voice. Keeping
+      connection, since a diarizer's slots mean nothing to its next process. Keeping
       unknown voices across connections would need the engine to persist profiles of voices never
-      enrolled, which is
-      enrolment by stealth.</li>
+      enrolled, which is enrolment by stealth.</li>
     <li><strong>A score per talker per span is evidence, not authentication.</strong> The
-      embedding match of the span's audio against the label's profile, 0 to 1, higher closer,
-      promised nothing beyond its order within one engine and release; null, under 2 s, means not
+      embedding match of the span's audio against the label's profile; null, under 2 s, means not
       identified (on Pocket TTS's eight voices other voices' windows under 2 s outscored the
       enrolled one's; measured 2026-11-27, the tables in <code class="code">engines/README.md</code>).
       Measured on synthetic voices only, with no false-accept rate measured on people: how far it
@@ -679,11 +652,7 @@
       <code class="code">turn</code> or <code class="code">words</code> events would revise or
       delay what is logged. Both streams are on the daemon's clock in one log, so the join is a
       pure function of two kinds of event on a feed (<a href="protocol.html#engines">who spoke a
-      turn</a>). A client that acts only on one enrolled voice's speech keeps each
-      <code class="code">turn</code> until a <code class="code">talkers</code> span reaches its end,
-      then counts as that voice only the spans whose label carries a non-null score it accepts, a
-      label with a null score unknown, as is time no span covers: the
-      span reaching a turn's end is logged 1.11 to 1.23 s after that end, 0.83 to 0.95 s after the
+      turn</a>), which waits on the span reaching a turn's end: that span is logged 1.11 to 1.23 s after that end, 0.83 to 0.95 s after the
       turn event (measured 2026-11-27 · <code class="code">mise run prove-diarize</code>, 4 turns,
       endpoint and diarize on one daemon).</li>
     <li><strong>Enrolment is the engine's, local and private.</strong> A profile is the engine's
@@ -715,23 +684,16 @@
       holds the mouth from its open, so no other giver slips between its pieces.</li>
     <li><strong>What sounded is counted in text, from marks.</strong> The speech engine marks how much
       of the text has sounded by which sample of its play; the daemon ends the say with
-      <code class="code">spoken</code>, the characters behind the play's <code class="code">played</code>.
-      A play run to its end speaks all of it; a hushed one, as far as its last mark under
-      <code class="code">played</code>, 0 for an engine that marks nothing: never more than
-      sounded.</li>
+      <code class="code">spoken</code>, the characters behind the play's <code class="code">played</code>
+      (<a href="protocol.html#engines">what sounded</a>): never more than sounded.</li>
     <li><strong>A typed answer, never silence.</strong> A <code class="code">say</code> or
       <code class="code">partials</code> with no engine of its kind is <code class="code">absent</code>
       at once; health lists each track's engines; the feed records each one's coming and going.</li>
     <li><strong>A crash takes only its own work.</strong> Words engine gone: finals logged stand, the
       utterance under way is re-read by the next from <code class="code">through</code> while it is in
-      the window. Turn engine gone: a voice left on is logged off at the end of what it was given,
-      before its <code class="code">engine</code> event (after a kill, as the next boot starts). Talkers
-      engine gone: spans logged stand, the open one is never reported, and the next resumes from
-      <code class="code">through</code>, its numbers counted afresh; a client finds a turn's tail
-      unknown, never nobody's. Speech engine gone: its say ends <code class="code">engine</code>, its play hushed. Echo
-      gone: fail open. Devices, segments and other engines go on.</li>
-  </ul>
-  <ul class="stack">
+      the window. A turn engine's voice left on, a talkers engine's open span, a speech engine's say
+      and an echo engine's mask each end by <a href="protocol.html#engines">the protocol's
+      rule</a>. Devices, segments and other engines go on.</li>
     <li><strong>Local configuration stays local.</strong> rift passes an engine nothing but its
       track's lines. A words engine's preferred terms, a model's path, a voice: its own flags and
       files, named in the command its job runs, which lives in a plist on this machine and nowhere in
@@ -800,7 +762,7 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
   </ul>
 </section>
 
-<section class="docs-section" id="next" data-component="next">
+<section class="docs-section" id="next">
   <header>
     <h2 class="h2">Next</h2>
   </header>
@@ -825,7 +787,7 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
   </ol>
 </section>
 
-<section class="docs-section" id="priority" data-component="priority">
+<section class="docs-section" id="priority">
   <header>
     <h2 class="h2">Priority</h2>
     <p class="docs-note">Every launchd job rift writes (the daemon, the ear, the mouth and each engine)
@@ -855,7 +817,7 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
     setup.</p>
 </section>
 
-<section class="docs-section" id="paths" data-component="paths">
+<section class="docs-section" id="paths">
   <header>
     <h2 class="h2">Paths</h2>
   </header>
@@ -866,26 +828,26 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
         <tr><td class="table-mono">~/.local/state/rift</td><td>the state root, mode 0700; <code class="code">$RIFT_ROOT</code> overrides</td></tr>
         <tr><td class="table-mono">&lt;root&gt;/audio/&lt;boot&gt;/&lt;track&gt;/&lt;n&gt;.pcm</td><td>a segment's raw frames: the closed ones still in the window and each track's open one</td></tr>
         <tr><td class="table-mono">&lt;root&gt;/ear.err</td><td>launchd's stderr for the standing ear: its waits, refusals, Bluetooth and grant lines and stop line, capped at each attempt as <code class="code">serve.err</code> is</td></tr>
-        <tr><td class="table-mono">&lt;root&gt;/events.ndjson</td><td>the event log, the durable state beside the audio</td></tr>
+        <tr><td class="table-mono">&lt;root&gt;/events.ndjson</td><td>the event log</td></tr>
         <tr><td class="table-mono">&lt;root&gt;/mouth.err</td><td>launchd's stderr for the standing mouth: its output, refusal and stop lines, capped as <code class="code">ear.err</code> is</td></tr>
         <tr><td class="table-mono">&lt;root&gt;/rift.keychain-db, &lt;root&gt;/rift.keychain-pass</td><td>rift's own keychain, holding its code-signing identity, and its password (0600); <code class="code">setup</code> makes both, <code class="code">setup --remove</code> deletes both (<a href="#identity">identity</a>); <code class="code">identity.new/</code> beside them lives only while a certificate is made</td></tr>
         <tr><td class="table-mono">&lt;root&gt;/run/rift.sock</td><td>the socket, in <code class="code">run/</code> (0700) beside <code class="code">serve.lock</code> (the <code class="code">flock</code> that admits one instance), <code class="code">serve.pid</code> (a hint) and <code class="code">serve.log</code> (start, refused, accept, degraded, exit and panic lines)</td></tr>
         <tr><td class="table-mono">&lt;root&gt;/serve.err</td><td>launchd's stderr, for a failure before the daemon's log</td></tr>
         <tr><td class="table-mono">&lt;archive&gt;/audio/…, &lt;archive&gt;/index.ndjson</td><td>the archive, when one is set: every segment that left the window at its path, and its <code class="code">segment</code> event, one line each (<a href="protocol.html#audio">a repeated line</a> after a kill); nothing deletes there</td></tr>
-        <tr><td class="table-mono">~/.local/libexec/rift/rift</td><td>the standing ear's program: the signed release copied to one path every release shares, the one the microphone's grant belongs to (<a href="#identity">identity</a>)</td></tr>
-        <tr><td class="table-mono">~/.local/libexec/rift/mouth</td><td>the standing mouth's program: the signed release, copied as the mouth is loaded, at a path no release older than the mouth writes; <code class="code">setup --remove</code> removes it with the ear's copy and the directory</td></tr>
+        <tr><td class="table-mono">~/.local/libexec/rift/rift</td><td>the standing ear's program, the one the microphone's grant belongs to (<a href="#identity">identity</a>)</td></tr>
+        <tr><td class="table-mono">~/.local/libexec/rift/mouth</td><td>the standing mouth's program (<a href="#mouth">the mouth</a>); <code class="code">setup --remove</code> removes it with the ear's copy and the directory</td></tr>
         <tr><td class="table-mono">~/.local/bin/rift</td><td>the binary: <a class="link" href="https://gigantic.dev/hotswap/">hotswap</a>'s link through <code class="code">~/.local/share/hotswap/rift/current</code>, the release installed; hotswap's record is under <code class="code">~/.local/state/hotswap/</code></td></tr>
         <tr><td class="table-mono">~/Library/LaunchAgents/dev.gigantic.rift.upgrade.plist</td><td>hotswap's upgrade agent: <code class="code">rift upgrade</code> every 900 s</td></tr>
         <tr><td class="table-mono">~/Library/LaunchAgents/dev.gigantic.rift.plist</td><td>the launchd agent: <code class="code">KeepAlive</code> on an unclean exit only, <code class="code">RunAtLoad</code></td></tr>
         <tr><td class="table-mono">~/Library/LaunchAgents/dev.gigantic.rift.ear.plist</td><td>the standing ear's agent: <code class="code">~/.local/libexec/rift/rift device ear &lt;host&gt; --mic</code>, <code class="code">KeepAlive</code> always, <code class="code">RunAtLoad</code></td></tr>
         <tr><td class="table-mono">~/Library/LaunchAgents/dev.gigantic.rift.&lt;kind&gt;.plist, &lt;root&gt;/engines/&lt;kind&gt;.err</td><td>an engine's job, its command as <code class="code">rift engine add</code> was given it, <code class="code">KeepAlive</code> always, <code class="code">RunAtLoad</code>, and its stderr</td></tr>
-        <tr><td class="table-mono">~/Library/LaunchAgents/dev.gigantic.rift.mouth.plist</td><td>the standing mouth's agent, <code class="code">~/.local/libexec/rift/mouth device mouth &lt;host&gt; --speaker</code>, as the ear's, written only as it is loaded</td></tr>
+        <tr><td class="table-mono">~/Library/LaunchAgents/dev.gigantic.rift.mouth.plist</td><td>the standing mouth's agent, <code class="code">~/.local/libexec/rift/mouth device mouth &lt;host&gt; --speaker</code>, as the ear's</td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<section class="docs-section" id="environment" data-component="environment">
+<section class="docs-section" id="environment">
   <header>
     <h2 class="h2">Environment</h2>
   </header>
@@ -909,14 +871,14 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
         <tr><td class="table-mono">RIFT_SEGMENT_MS</td><td>a segment's length, in whole 20 ms frames, at least one, default 10000</td></tr>
         <tr><td class="table-mono">RIFT_SIGN_MS</td><td>how long <code class="code">setup</code> lets each <code class="code">launchctl</code>, <code class="code">scutil</code>, <code class="code">security</code>, <code class="code">openssl</code> and <code class="code">codesign</code> call run before killing it and failing, naming the call, default 30000</td></tr>
         <tr><td class="table-mono">RIFT_SPEAKER</td><td>the suite's fake outputs in place of the system's: a directory, its format in <code class="code">src/mouth.rs</code> (<a href="#mouth">the mouth</a>)</td></tr>
-        <tr><td class="table-mono">RIFT_STALL_MS</td><td>how long a play's mouth may report nothing while it owes progress before the daemon ends the play <code class="code">mouth</code> (owed: the play's end after <code class="code">end</code>, or given past what was taken by more than the interpolator's 64 samples), checked every second, default 15000</td></tr>
+        <tr><td class="table-mono">RIFT_STALL_MS</td><td>how long a play's mouth may report nothing while it owes progress before the daemon ends the play <code class="code">mouth</code> (<a href="protocol.html#plays">a stall</a>), checked every second, default 15000</td></tr>
         <tr><td class="table-mono">RIFT_ZERO_MS</td><td>how long a microphone may give only exact zeros after its open before <code class="code">--mic</code> closes it as a failed open, naming the grant, default 2000</td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<section class="docs-section" id="cli" data-component="cli">
+<section class="docs-section" id="cli">
   <header>
     <h2 class="h2">Command line</h2>
     <p class="docs-note">Releases come from <code class="code">.github/workflows/release.yaml</code>, one per
@@ -942,11 +904,11 @@ mise run dist                           # a checkout: this host's release archiv
         <tr><td class="table-mono">rift play &lt;track&gt; &lt;rate&gt; [&lt;file.pcm&gt;]</td><td>gives a raw PCM file (16-bit mono little-endian at <code class="code">&lt;rate&gt;</code> Hz, 8000 to 48000; an odd last byte dropped), or stdin as it comes with none, to the mouth <code class="code">&lt;track&gt;</code>, 16384 bytes a give, paced by the daemon's replies, then <code class="code">end</code>; prints its reply, then the play's last line; exit 0 for <code class="code">"reason":"end"</code>, 1 for every other reason (<code class="code">hush</code>, <code class="code">quiet</code>, <code class="code">mouth</code>, <code class="code">stop</code>), for a refused play and for <code class="code">{"code":"unknown","ok":false}</code> when the connection ends first; an unreadable file is <code class="code">rift play: &lt;cause&gt;</code>, exit 1; a stop signal ends the connection, which hushes the play (<code class="code">left</code>), <code class="code">rift play: stopped by SIG&lt;name&gt;</code>, exit 1</td></tr>
         <tr><td class="table-mono">rift hush &lt;track&gt;</td><td>ends the mouth's open play at once and prints how much of it played and how much was dropped, or <code class="code">"play":null</code> when none was open</td></tr>
         <tr><td class="table-mono">rift device ear|mouth &lt;name&gt; &lt;file.pcm&gt; [--fast]</td><td>a device, its own process: plays a raw PCM file (16 kHz, mono, 16-bit little-endian) as the track's frames, a short tail dropped, answering every ping, paced in real time and stamped from now, a pause or clock step of over 100 ms playing on from the clock as a hole, or with <code class="code">--fast</code> sent as fast as each is answered and stamped as if captured ending now; prints its reply, then each notice and refusal; exit 0 once every frame is answered, <code class="code">{"code":"unknown","ok":false}</code> and exit 1 if the connection ends first; an unreadable file is <code class="code">rift device: &lt;cause&gt;</code>, exit 1</td></tr>
-        <tr><td class="table-mono">rift device ear &lt;name&gt; --mic [&lt;microphone&gt;]</td><td>a device, its own process, macOS only: hears the default input (the built-in in place of a Bluetooth one, when there is one), or the one named, whatever its transport, while the ears are open (<a href="#microphone">the microphone</a>); prints its reply, then each notice and refusal; when the connection ends (<code class="code">{"code":"unknown","ok":false}</code>) or the daemon is down, it waits a poll and connects again; SIGTERM, SIGINT or SIGHUP, its only exit: <code class="code">rift device: stopped by SIG&lt;name&gt;</code>, exit 0; a withheld grant or a failed open is one stderr line, and it keeps trying; on Linux exit 2</td></tr>
-        <tr><td class="table-mono">rift device mouth &lt;name&gt; --speaker</td><td>a device, its own process, macOS only: plays what it is given for <code class="code">mouth-&lt;name&gt;</code> on the default output, following it (<a href="#mouth">the mouth</a>), and streams what the output took as the track while the ears are open; stands, reconnects and stops as <code class="code">--mic</code> does; a daemon that plays nothing is one stderr line, <code class="code">rift device: the daemon &lt;version&gt; plays nothing; fix: rift setup</code>, waited out as a refusal; on Linux exit 2</td></tr>
+        <tr><td class="table-mono">rift device ear &lt;name&gt; --mic [&lt;microphone&gt;]</td><td>a device, its own process: <a href="#microphone">the microphone</a>; prints its reply, then each notice and refusal; a stop signal, its only exit, is <code class="code">rift device: stopped by SIG&lt;name&gt;</code>, exit 0</td></tr>
+        <tr><td class="table-mono">rift device mouth &lt;name&gt; --speaker</td><td>a device, its own process: <a href="#mouth">the mouth</a> for <code class="code">mouth-&lt;name&gt;</code>, standing and stopping as <code class="code">--mic</code> does; a daemon that plays nothing is <code class="code">rift device: the daemon &lt;version&gt; plays nothing; fix: rift setup</code></td></tr>
         <tr><td class="table-mono">rift engine add &lt;kind&gt; -- &lt;command…&gt; | remove &lt;kind&gt; | list</td><td>an engine's launchd job, <code class="code">echo</code>, <code class="code">speech</code>, <code class="code">talkers</code>, <code class="code">turn</code> or <code class="code">words</code> (<a href="#engines">engines</a>): each call that changes something printed, as <code class="code">setup</code> prints them; a failure is <code class="code">rift engine: &lt;line&gt;</code>, exit 1</td></tr>
         <tr><td class="table-mono">rift engine run tail &lt;ear&gt; [--tail-ms &lt;ms&gt;]</td><td>the reference echo engine on the ear track <code class="code">&lt;ear&gt;</code> (<a href="#engines">engines</a>); prints its reply, then works until the connection ends, <code class="code">{"code":"unknown","ok":false}</code>, exit 1</td></tr>
-        <tr><td class="table-mono">rift setup [--print | --remove]</td><td>brings the release into hotswap's layout and links <code class="code">~/.local/bin/rift</code> (with none installed, the latest, through packslip), signs the release with <a href="#identity">rift's identity</a> and copies it to the ear's fixed path unless already there, then writes the daemon's plist on the link and the ear's on that copy, boots the ear's and the mouth's out, loads the daemon's, or swaps it with one <code class="code">kickstart -k</code> (a bootout then a bootstrap when it re-signed the release or the job carries <code class="code">managed LWCR</code>), and waits for the new daemon to answer health ready, then loads the ear's, waited on until that daemon lists <code class="code">ear-&lt;host&gt;</code>; with the ear good, copies the release to the mouth's own path, writes its plist and loads it, waited on until <code class="code">mouth-&lt;host&gt;</code> is listed, a failure there booting it out and removing both; each loaded afresh once when not ready past <code class="code">$RIFT_RELOAD_MS</code>; a failure is <code class="code">rift setup: &lt;line naming its label&gt;</code>, exit 1, the daemon left serving; one whose track another device already holds is loaded unwaited, a disabled one left unloaded, each said in a line, exit 0; <code class="code">--print</code> prints the three plists (the daemon's alone off macOS), <code class="code">--remove</code> has hotswap forget the layout and the upgrade agent, unloads the three agents and removes their plists, the link, both copies, the keychain and its password</td></tr>
+        <tr><td class="table-mono">rift setup [--print | --remove]</td><td>brings the release into hotswap's layout and links <code class="code">~/.local/bin/rift</code> (with none installed, the latest, through packslip), signs the release and copies it to the ear's fixed path (<a href="#identity">identity</a>), then writes the daemon's plist on the link and the ear's on that copy, boots the ear's and the mouth's out, loads the daemon's, or swaps it with one <code class="code">kickstart -k</code> where no fresh load is needed, and waits for the new daemon to answer health ready, then loads the ear's, then <a href="#mouth">the mouth's</a>, each waited on until that daemon lists its track; a failure is <code class="code">rift setup: &lt;line naming its label&gt;</code>, exit 1, the daemon left serving; one whose track another device already holds is loaded unwaited, a disabled one left unloaded, each said in a line, exit 0; <code class="code">--print</code> prints the three plists (the daemon's alone off macOS), <code class="code">--remove</code> has hotswap forget the layout and the upgrade agent, unloads the three agents and removes their plists, the link, both copies, the keychain and its password</td></tr>
         <tr><td class="table-mono">rift upgrade [--check | --back | --retry]</td><td>hotswap's swap onto a newer release: installed beside the running one, <code class="code">current</code> moved, <code class="code">rift setup</code>, then the smoke (<code class="code">rift version</code>, <code class="code">rift status</code> until the daemon answers with it); a failure rolls back. Exit 0 green or settled, 1 red, 2 unable to try</td></tr>
         <tr><td class="table-mono">rift version</td><td>the build, as the hello reports it</td></tr>
       </tbody>
@@ -954,17 +916,17 @@ mise run dist                           # a checkout: this host's release archiv
   </div>
 </section>
 
-<section class="docs-section" id="gate-spans" data-component="gate-spans">
+<section class="docs-section" id="gate-spans">
   <header>
     <h2 class="h2">Gate spans</h2>
-    <p class="docs-note">Every run of <code class="code">mise run check</code> is one OpenTelemetry trace through
+    <p class="docs-note">A <code class="code">mise run check</code> is one OpenTelemetry trace through
       <code class="code">floodgate span</code>: a <code class="code">check</code> span with each step nested under it
       (<code class="code">fmt</code>, <code class="code">clippy</code>, <code class="code">cover</code>,
       <code class="code">stele.check</code> and <code class="code">stele.emit</code>), so floodgate's page shows which
       steps cost the time and CPU.</p>
   </header>
-  <p class="docs-note"><code class="code">check</code> only wraps <code class="code">check:steps</code> in its root span; the
-    steps live there. A step is wrapped in <code class="code">mise run span -- &lt;name&gt; [--attr k=v]… -- &lt;cmd…&gt;</code>
+  <p class="docs-note"><code class="code">check</code> only wraps <code class="code">check:steps</code> in its root span.
+    A step is wrapped in <code class="code">mise run span -- &lt;name&gt; [--attr k=v]… -- &lt;cmd…&gt;</code>
     (<code class="code">.mise/tasks/span</code>): it execs <code class="code">floodgate span</code> when
     <code class="code">floodgate</code> is on PATH, else the command after the second <code class="code">--</code>, so
     a machine without floodgate gates as before. CI runs the same steps bare in <code class="code">ci.yaml</code>,
@@ -973,7 +935,7 @@ mise run dist                           # a checkout: this host's release archiv
     bare is time no span explains. <code class="code">check-engines</code>, a separate gate, is not spanned.</p>
 </section>
 
-<nav class="row link-row" aria-label="links">
+<nav class="row" aria-label="links">
   <a class="pill" href="protocol.html">protocol · docs/protocol.html</a>
   <a class="pill" href="https://github.com/jgeschwendt/rift">repo · jgeschwendt/rift</a>
 </nav>

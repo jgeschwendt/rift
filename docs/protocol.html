@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://gigantic.dev/ui/docs.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23476349'/%3E%3Cpath d='M11.5 9.5A5 5 0 0 1 6.5 4.5 5 5 0 1 0 11.5 9.5Z' fill='white'/%3E%3C/svg%3E" />
 </head>
-<body data-page="protocol">
+<body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <!-- Phosphor Icons (regular), MIT (c) 2023 Phosphor Icons — via jgeschwendt/ui icons/ -->
 <symbol id="ph-circle-half" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></symbol>
@@ -62,7 +62,7 @@
   </nav>
 </header>
 
-<section class="docs-section" id="transport" data-component="transport">
+<section class="docs-section" id="transport">
   <header>
     <h2 class="h2">Transport</h2>
   </header>
@@ -74,7 +74,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="framing" data-component="framing">
+<section class="docs-section" id="framing">
   <header>
     <h2 class="h2">Framing</h2>
   </header>
@@ -86,7 +86,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="hello" data-component="hello">
+<section class="docs-section" id="hello">
   <header>
     <h2 class="h2">Hello</h2>
   </header>
@@ -116,7 +116,7 @@
     <code class="code">-dirty</code> over uncommitted work.</p>
 </section>
 
-<section class="docs-section" id="requests" data-component="requests">
+<section class="docs-section" id="requests">
   <header>
     <h2 class="h2">Requests</h2>
   </header>
@@ -176,7 +176,7 @@
   </div>
 </section>
 
-<section class="docs-section" id="events" data-component="events">
+<section class="docs-section" id="events">
   <header>
     <h2 class="h2">Events</h2>
   </header>
@@ -212,7 +212,7 @@
     an event or a reply, a new op, a new error code. Clients ignore kinds and fields they do not know.</p>
 </section>
 
-<section class="docs-section" id="log" data-component="log">
+<section class="docs-section" id="log">
   <header>
     <h2 class="h2">The log</h2>
   </header>
@@ -231,7 +231,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="feed" data-component="feed">
+<section class="docs-section" id="feed">
   <header>
     <h2 class="h2">Feed</h2>
   </header>
@@ -250,7 +250,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="stream" data-component="stream">
+<section class="docs-section" id="stream">
   <header>
     <h2 class="h2">The stream</h2>
   </header>
@@ -271,7 +271,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="devices" data-component="devices">
+<section class="docs-section" id="devices">
   <header>
     <h2 class="h2">Devices</h2>
   </header>
@@ -309,7 +309,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="plays" data-component="plays">
+<section class="docs-section" id="plays">
   <header>
     <h2 class="h2">Plays</h2>
     <p class="docs-note">A client, the giver, gives audio to the daemon for a mouth; the daemon passes it to the device streaming that mouth's track, which
@@ -376,8 +376,8 @@
       frame holding the play's last sample has been sent, <code class="code">done</code>; then the
       <code class="code">sound</code> and <code class="code">played</code> events, the mouth's open
       segment closed, the hush's reply and the giver's line. What the output took before the hush
-      still sounds and is counted played. A mouth that has not answered in 1 s is cut, and the play
-      ends <code class="code">mouth</code> at its last report.</li>
+      still sounds and is counted played. A mouth cut for not answering has its play ended at its
+      last report.</li>
   </ul>
   <p class="docs-note">On a feed, a play of 3 s at 24 kHz that ran to its end, then one hushed
     1.25 s in, its giver 350 ms ahead (the mouth's own track events, when the ears are open,
@@ -424,7 +424,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="audio" data-component="audio">
+<section class="docs-section" id="audio">
   <header>
     <h2 class="h2">Audio on disk</h2>
   </header>
@@ -452,7 +452,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="readers" data-component="readers">
+<section class="docs-section" id="readers">
   <header>
     <h2 class="h2">Readers</h2>
   </header>
@@ -469,7 +469,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="clients" data-component="clients">
+<section class="docs-section" id="clients">
   <header>
     <h2 class="h2">Client rules</h2>
   </header>
@@ -497,7 +497,7 @@
   </ul>
 </section>
 
-<section class="docs-section" id="engines" data-component="engines">
+<section class="docs-section" id="engines">
   <header>
     <h2 class="h2">Engines</h2>
     <p class="docs-note">An engine is a client that does one kind of work on one track and reports
@@ -625,7 +625,7 @@
         <tr><td class="table-mono">mask</td><td>echo</td><td class="table-mono">{"on":true,"op":"mask","start":…}</td><td>from an on's <code class="code">start</code> to its off's the ear is the machine hearing itself; on and off alternating from on, rising; <code class="code">mask</code></td></tr>
         <tr><td class="table-mono">partial</td><td>words</td><td class="table-mono">{"end":…,"op":"partial","start":…,"words":[…]}</td><td>a hypothesis for audio after the last final, superseding the last partial; not logged, sent to <code class="code">partials</code> readers</td></tr>
         <tr><td class="table-mono">ruled</td><td>echo</td><td class="table-mono">{"op":"ruled","to":…}</td><td>every sample before <code class="code">to</code> is ruled on; rising; releases the frames held for it; not logged</td></tr>
-        <tr><td class="table-mono">talkers</td><td>talkers</td><td class="table-mono">{"end":…,"op":"talkers","start":…,"talkers":[{"id":"enrolled-1","score":0.82},{"id":2,"score":null}]}</td><td>the voices speaking throughout [<code class="code">start</code>, <code class="code">end</code>), settled, never revised; spans never overlap and rise, none empty; at most 16 talkers, each id a string of a track name's form starting with a letter, with a <code class="code">score</code> from 0 to 1 or <code class="code">null</code> (not identified), or an integer from 1 with <code class="code">null</code>, the <code class="code">score</code> always present; strings in byte order, then integers rising, none twice; <code class="code">talkers</code>, each talker's two fields alone</td></tr>
+        <tr><td class="table-mono">talkers</td><td>talkers</td><td class="table-mono">{"end":…,"op":"talkers","start":…,"talkers":[{"id":"enrolled-1","score":0.82},{"id":2,"score":null}]}</td><td>a settled span, as above, the <code class="code">score</code> always present; <code class="code">talkers</code>, each talker's two fields alone</td></tr>
         <tr><td class="table-mono">turn</td><td>turn</td><td class="table-mono">{"end":…,"op":"turn","start":…}</td><td>a turn from the voice that began it to the voice's end that closed it; turns never overlap and rise; <code class="code">turn</code></td></tr>
         <tr><td class="table-mono">voice</td><td>turn</td><td class="table-mono">{"on":true,"op":"voice","start":…}</td><td>speech starts (<code class="code">on</code>) or stops at <code class="code">start</code>, on and off alternating from on; <code class="code">voice</code></td></tr>
         <tr><td class="table-mono">words</td><td>words</td><td class="table-mono">{"end":…,"op":"words","start":…,"words":[{"end":…,"start":…,"text":"hello"}]}</td><td>final words for [<code class="code">start</code>, <code class="code">end</code>), never revised; finals never overlap and rise, each word inside its span, the words rising; <code class="code">words</code></td></tr>
@@ -692,8 +692,7 @@
       talkers engine is on at the turn's event and no span covers it; otherwise it is not yet
       known. Integer ids are summed per connection, never across an <code class="code">engine</code>
       on: a new connection's <code class="code">1</code> is another voice. What share decides a
-      turn, and what score it accepts, are the client's. Four answers stay apart: a label with an accepted score (an enrolled voice), an integer (a
-      voice not enrolled), no talkers (nobody), and no span or no accepted score (unknown).</li>
+      turn, and what score it accepts, are the client's.</li>
     <li><strong>A talkers engine leaving.</strong> Its spans logged stand; the span it held open
       is never reported, so its reach stops at its last end and the next engine resumes from
       <code class="code">through</code>, its integer ids counted afresh.</li>
@@ -808,7 +807,7 @@
   </ul>
 </section>
 
-<nav class="row link-row" aria-label="links">
+<nav class="row" aria-label="links">
   <a class="pill" href="index.html">design · docs/index.html</a>
   <a class="pill" href="https://github.com/jgeschwendt/rift">repo · jgeschwendt/rift</a>
 </nav>
