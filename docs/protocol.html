@@ -6,14 +6,12 @@
 <title>rift — protocol</title>
 <link rel="stylesheet" href="https://gigantic.dev/ui/ui.css" />
 <link rel="stylesheet" href="https://gigantic.dev/ui/docs.css" />
+<script src="https://gigantic.dev/ui/theme.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23476349'/%3E%3Cpath d='M11.5 9.5A5 5 0 0 1 6.5 4.5 5 5 0 1 0 11.5 9.5Z' fill='white'/%3E%3C/svg%3E" />
 </head>
 <body data-page="protocol">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <!-- Phosphor Icons (regular), MIT (c) 2023 Phosphor Icons — via jgeschwendt/ui icons/ -->
-<symbol id="ph-circle-half" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></symbol>
-<symbol id="ph-moon" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol>
-<symbol id="ph-sun" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
 <symbol id="ph-waveform" viewBox="0 0 256 256" fill="currentColor"><path d="M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z"/></symbol>
 </svg>
 
@@ -23,17 +21,6 @@
     rift <small>· protocol</small>
   </h1>
   <span class="spacer"></span>
-  <div class="segmented" role="group" aria-label="theme">
-    <button type="button" data-theme-set="light" aria-pressed="false" title="light">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-sun" /></svg>light
-    </button>
-    <button type="button" data-theme-set="auto" aria-pressed="true" title="follow the system">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-circle-half" /></svg>auto
-    </button>
-    <button type="button" data-theme-set="dark" aria-pressed="false" title="dark">
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#ph-moon" /></svg>dark
-    </button>
-  </div>
 </header>
 
 <main class="docs-shell" data-container>
@@ -41,7 +28,7 @@
 <header class="stack">
   <p class="eyebrow">the rift wire contract, protocol 1</p>
   <p class="lead docs-lead">Between the rift daemon and its clients: the
-    <code class="code">rift</code> command line and any program on its socket.
+    <code>rift</code> command line and any program on its socket.
     Clients are written against this page; a change here breaks them unless it is
     <a href="#events">additive</a>. What rift is: <a href="index.html">the design</a>.</p>
   <nav class="row docs-toc" aria-label="sections">
@@ -67,9 +54,9 @@
     <h2 class="h2">Transport</h2>
   </header>
   <ul class="stack">
-    <li>A unix stream socket at <code class="code">&lt;root&gt;/run/rift.sock</code>; <code class="code">&lt;root&gt;</code>
-      is <code class="code">$RIFT_ROOT</code>, default <code class="code">~/.local/state/rift</code>.</li>
-    <li><code class="code">&lt;root&gt;/run</code>, created 0700, is the user's and closed to group
+    <li>A unix stream socket at <code>&lt;root&gt;/run/rift.sock</code>; <code>&lt;root&gt;</code>
+      is <code>$RIFT_ROOT</code>, default <code>~/.local/state/rift</code>.</li>
+    <li><code>&lt;root&gt;/run</code>, created 0700, is the user's and closed to group
       and other; the daemon refuses to start otherwise. No TCP listener.</li>
   </ul>
 </section>
@@ -79,10 +66,10 @@
     <h2 class="h2">Framing</h2>
   </header>
   <ul class="stack">
-    <li>NDJSON: UTF-8, one JSON object per line, <code class="code">\n</code> terminated.</li>
+    <li>NDJSON: UTF-8, one JSON object per line, <code>\n</code> terminated.</li>
     <li>The daemon writes keys in alphabetical order, with no insignificant whitespace.</li>
-    <li>A line over 65536 bytes, its <code class="code">\n</code> not counted, is answered
-      <code class="code">too_long</code> and the connection is closed.</li>
+    <li>A line over 65536 bytes, its <code>\n</code> not counted, is answered
+      <code>too_long</code> and the connection is closed.</li>
   </ul>
 </section>
 
@@ -90,30 +77,30 @@
   <header>
     <h2 class="h2">Hello</h2>
   </header>
-  <p class="docs-note">The first line on every connection is the client's hello, <code class="code">client</code>
-    a string and <code class="code">proto</code> an integer:</p>
+  <p class="docs-note">The first line on every connection is the client's hello, <code>client</code>
+    a string and <code>proto</code> an integer:</p>
   <pre class="tree">{"client":"example/1.0.0","op":"hello","proto":1}</pre>
   <p class="docs-note">The reply when the protocol matches:</p>
   <pre class="tree">{"boot":7,"ok":true,"pid":4211,"proto":1,"since":"2026-11-22T18:04:11.201Z","state":"ready","version":"2026.11.0-abc1234"}</pre>
   <ul class="stack">
-    <li><code class="code">state</code> is <code class="code">ready</code>, <code class="code">degraded</code>
-      (the last write to the log or a segment failed; <code class="code">ready</code> again once one succeeds, and
+    <li><code>state</code> is <code>ready</code>, <code>degraded</code>
+      (the last write to the log or a segment failed; <code>ready</code> again once one succeeds, and
       no event carries either: a client sees it in its next hello or health) or
-      <code class="code">stopping</code>. The socket is bound only once the daemon has derived its state from <a href="#log">the log</a>,
+      <code>stopping</code>. The socket is bound only once the daemon has derived its state from <a href="#log">the log</a>,
       so no client sees it booting: until then a connect is refused, as when it is down.</li>
-    <li><code class="code">boot</code> counts daemon starts from 1, derived from the log;
-      <code class="code">since</code> is when this boot started, as an event's <code class="code">t</code>;
-      <code class="code">pid</code> the daemon's process.</li>
+    <li><code>boot</code> counts daemon starts from 1, derived from the log;
+      <code>since</code> is when this boot started, as an event's <code>t</code>;
+      <code>pid</code> the daemon's process.</li>
     <li>Any other first line (not JSON, not an object, not a hello, or a hello whose
-      <code class="code">client</code> or <code class="code">proto</code> is missing or mistyped) is answered
-      <code class="code">bad_request</code> and closed.</li>
+      <code>client</code> or <code>proto</code> is missing or mistyped) is answered
+      <code>bad_request</code> and closed.</li>
   </ul>
-  <p class="docs-note">Another <code class="code">proto</code> is answered, and the connection closed:</p>
+  <p class="docs-note">Another <code>proto</code> is answered, and the connection closed:</p>
   <pre class="tree">{"code":"proto","ok":false,"proto":1,"version":"2026.11.0-abc1234"}</pre>
-  <p class="docs-note"><code class="code">version</code> is <code class="code">&lt;release&gt;-&lt;build&gt;</code>:
-    the release's <code class="code">YYYY.M.N</code> (a checkout's build: the crate version), then the
-    short commit it was built from (<code class="code">unknown</code> outside git),
-    <code class="code">-dirty</code> over uncommitted work.</p>
+  <p class="docs-note"><code>version</code> is <code>&lt;release&gt;-&lt;build&gt;</code>:
+    the release's <code>YYYY.M.N</code> (a checkout's build: the crate version), then the
+    short commit it was built from (<code>unknown</code> outside git),
+    <code>-dirty</code> over uncommitted work.</p>
 </section>
 
 <section class="docs-section" id="requests" data-component="requests">
@@ -121,56 +108,56 @@
     <h2 class="h2">Requests</h2>
   </header>
   <p class="docs-note">After hello the connection carries requests, one per line, each answered by
-    one line (a <code class="code">pong</code>, <code class="code">sound</code> or
-    <code class="code">done</code> by none). Any line, hello included, may carry <code class="code">"id"</code>, a string or number,
-    and its reply echoes it, an error included; <code class="code">"id":null</code> is no id, and an
-    id of another type is <code class="code">bad_request</code>, not echoed.</p>
+    one line (a <code>pong</code>, <code>sound</code> or
+    <code>done</code> by none). Any line, hello included, may carry <code>"id"</code>, a string or number,
+    and its reply echoes it, an error included; <code>"id":null</code> is no id, and an
+    id of another type is <code>bad_request</code>, not echoed.</p>
   <div class="table-wrap">
     <table data-table>
       <thead><tr><th>op</th><th>request</th><th>reply</th></tr></thead>
       <tbody>
-        <tr><td class="table-mono">device</td><td class="table-mono">{"kind":"ear","name":"desk","op":"device"}<br />{"kind":"mouth","name":"desk","op":"device","plays":true}</td><td><code class="code">{"ears":true,"ok":true,"ping":1764000000000000,"track":"ear-desk"}</code>, then the connection is that track's <a href="#devices">device</a>; <code class="code">plays</code>, a mouth's alone, makes it one that <a href="#plays">plays</a>, and its reply carries <code class="code">"plays":true</code></td></tr>
+        <tr><td class="table-mono">device</td><td class="table-mono">{"kind":"ear","name":"desk","op":"device"}<br />{"kind":"mouth","name":"desk","op":"device","plays":true}</td><td><code>{"ears":true,"ok":true,"ping":1764000000000000,"track":"ear-desk"}</code>, then the connection is that track's <a href="#devices">device</a>; <code>plays</code>, a mouth's alone, makes it one that <a href="#plays">plays</a>, and its reply carries <code>"plays":true</code></td></tr>
         <tr><td class="table-mono">done</td><td class="table-mono">{"op":"done","play":3}</td><td>a playing mouth's: nothing more of the play will sound or be sent; none</td></tr>
-        <tr><td class="table-mono">ears</td><td class="table-mono">{"on":true,"op":"ears"}</td><td>as <code class="code">quiet</code>, for <a href="#stream">the ears</a></td></tr>
-        <tr><td class="table-mono">end</td><td class="table-mono">{"op":"end"}</td><td>a giver's: <code class="code">{"ok":true}</code>; nothing more is given, and what was plays out</td></tr>
-        <tr><td class="table-mono">feed</td><td class="table-mono">{"after":null,"op":"feed"}<br />{"after":{"boot":7,"seq":12},"op":"feed"}</td><td><code class="code">{"ok":true,"reset":false}</code>, then the connection is a <a href="#feed">feed</a>; <code class="code">after</code> is required</td></tr>
-        <tr><td class="table-mono">frame</td><td class="table-mono">{"op":"frame","pcm":"…","t":81234567}<br />{"mic":"MacBook Pro Microphone","op":"frame","pcm":"…","t":81234567}</td><td>a device's: <code class="code">{"ok":true,"t":1764000000020000}</code>, the frame's time on its track, perhaps with a <code class="code">ping</code>; <code class="code">mic</code>, optional, names the <a href="#devices">microphone</a> it was heard on</td></tr>
-        <tr><td class="table-mono">give</td><td class="table-mono">{"op":"give","pcm":"…"}</td><td>a giver's: <code class="code">{"given":4800,"ok":true}</code>, the play's samples given so far, withheld while its mouth holds <code class="code">$RIFT_AHEAD_MS</code> or more unplayed (<a href="#plays">plays</a>)</td></tr>
-        <tr><td class="table-mono">health</td><td class="table-mono">{"op":"health"}</td><td>the hello reply's fields, plus <code class="code">"quiet":false</code>, <code class="code">"seq":12</code> (the last event's <code class="code">seq</code> in this boot), and the stream's <code class="code">"archive":null</code>, <code class="code">"devices":["ear-desk"]</code> (the live tracks), <code class="code">"ears":true</code>, <code class="code">"engines":{}</code> (<a href="#engines">engines</a>), <code class="code">"playing":{"mouth-desk":3}</code> (each open play by its mouth) and <code class="code">"window":600</code></td></tr>
-        <tr><td class="table-mono">hush</td><td class="table-mono">{"op":"hush","track":"mouth-desk"}</td><td>the mouth's play <a href="#plays">hushed</a> and waited on until it ends, then its <code class="code">played</code> fields, <code class="code">{"dropped":8400,"given":38400,"ok":true,"play":4,"played":30000,"reason":"hush","seq":45,"track":"mouth-desk"}</code>; with no play open, <code class="code">{"ok":true,"play":null}</code></td></tr>
-        <tr><td class="table-mono">keep</td><td class="table-mono">{"archive":"/Volumes/a/rift","op":"keep","window":600}</td><td><code class="code">{"ok":true,"seq":14}</code>: the <a href="#audio">window</a> in seconds and the archive, an absolute directory or <code class="code">null</code>; then a sweep, which the reply does not wait for</td></tr>
-        <tr><td class="table-mono">listen</td><td class="table-mono">{"op":"listen","track":"ear-desk"}</td><td><code class="code">{"ok":true}</code>, then the connection follows the track <a href="#readers">live</a></td></tr>
-        <tr><td class="table-mono">play</td><td class="table-mono">{"op":"play","rate":24000,"track":"mouth-desk"}</td><td><code class="code">{"ok":true,"play":3,"seq":40}</code>, then the connection is that play's <a href="#plays">giver</a>; <code class="code">rate</code> is the given audio's, 8000 to 48000 Hz</td></tr>
+        <tr><td class="table-mono">ears</td><td class="table-mono">{"on":true,"op":"ears"}</td><td>as <code>quiet</code>, for <a href="#stream">the ears</a></td></tr>
+        <tr><td class="table-mono">end</td><td class="table-mono">{"op":"end"}</td><td>a giver's: <code>{"ok":true}</code>; nothing more is given, and what was plays out</td></tr>
+        <tr><td class="table-mono">feed</td><td class="table-mono">{"after":null,"op":"feed"}<br />{"after":{"boot":7,"seq":12},"op":"feed"}</td><td><code>{"ok":true,"reset":false}</code>, then the connection is a <a href="#feed">feed</a>; <code>after</code> is required</td></tr>
+        <tr><td class="table-mono">frame</td><td class="table-mono">{"op":"frame","pcm":"…","t":81234567}<br />{"mic":"MacBook Pro Microphone","op":"frame","pcm":"…","t":81234567}</td><td>a device's: <code>{"ok":true,"t":1764000000020000}</code>, the frame's time on its track, perhaps with a <code>ping</code>; <code>mic</code>, optional, names the <a href="#devices">microphone</a> it was heard on</td></tr>
+        <tr><td class="table-mono">give</td><td class="table-mono">{"op":"give","pcm":"…"}</td><td>a giver's: <code>{"given":4800,"ok":true}</code>, the play's samples given so far, withheld while its mouth holds <code>$RIFT_AHEAD_MS</code> or more unplayed (<a href="#plays">plays</a>)</td></tr>
+        <tr><td class="table-mono">health</td><td class="table-mono">{"op":"health"}</td><td>the hello reply's fields, plus <code>"quiet":false</code>, <code>"seq":12</code> (the last event's <code>seq</code> in this boot), and the stream's <code>"archive":null</code>, <code>"devices":["ear-desk"]</code> (the live tracks), <code>"ears":true</code>, <code>"engines":{}</code> (<a href="#engines">engines</a>), <code>"playing":{"mouth-desk":3}</code> (each open play by its mouth) and <code>"window":600</code></td></tr>
+        <tr><td class="table-mono">hush</td><td class="table-mono">{"op":"hush","track":"mouth-desk"}</td><td>the mouth's play <a href="#plays">hushed</a> and waited on until it ends, then its <code>played</code> fields, <code>{"dropped":8400,"given":38400,"ok":true,"play":4,"played":30000,"reason":"hush","seq":45,"track":"mouth-desk"}</code>; with no play open, <code>{"ok":true,"play":null}</code></td></tr>
+        <tr><td class="table-mono">keep</td><td class="table-mono">{"archive":"/Volumes/a/rift","op":"keep","window":600}</td><td><code>{"ok":true,"seq":14}</code>: the <a href="#audio">window</a> in seconds and the archive, an absolute directory or <code>null</code>; then a sweep, which the reply does not wait for</td></tr>
+        <tr><td class="table-mono">listen</td><td class="table-mono">{"op":"listen","track":"ear-desk"}</td><td><code>{"ok":true}</code>, then the connection follows the track <a href="#readers">live</a></td></tr>
+        <tr><td class="table-mono">play</td><td class="table-mono">{"op":"play","rate":24000,"track":"mouth-desk"}</td><td><code>{"ok":true,"play":3,"seq":40}</code>, then the connection is that play's <a href="#plays">giver</a>; <code>rate</code> is the given audio's, 8000 to 48000 Hz</td></tr>
         <tr><td class="table-mono">pong</td><td class="table-mono">{"op":"pong","ping":1764000000000000,"t":81234000}</td><td>a device's answer to a <a href="#devices">ping</a>; none</td></tr>
-        <tr><td class="table-mono">quiet</td><td class="table-mono">{"on":true,"op":"quiet"}</td><td><code class="code">{"changed":true,"ok":true,"seq":13}</code>; the value it already has appends nothing and answers <code class="code">"changed":false</code> with the current <code class="code">seq</code></td></tr>
-        <tr><td class="table-mono">read</td><td class="table-mono">{"from":1764000000000000,"op":"read","to":1764000010000000,"track":"ear-desk"}</td><td><code class="code">{"ok":true}</code>, then <a href="#readers">the range</a>, then end of stream</td></tr>
-        <tr><td class="table-mono">shutdown</td><td class="table-mono">{"op":"shutdown"}</td><td><code class="code">{"ok":true}</code>, then the daemon drains and exits 0, and the agent does not respawn it</td></tr>
+        <tr><td class="table-mono">quiet</td><td class="table-mono">{"on":true,"op":"quiet"}</td><td><code>{"changed":true,"ok":true,"seq":13}</code>; the value it already has appends nothing and answers <code>"changed":false</code> with the current <code>seq</code></td></tr>
+        <tr><td class="table-mono">read</td><td class="table-mono">{"from":1764000000000000,"op":"read","to":1764000010000000,"track":"ear-desk"}</td><td><code>{"ok":true}</code>, then <a href="#readers">the range</a>, then end of stream</td></tr>
+        <tr><td class="table-mono">shutdown</td><td class="table-mono">{"op":"shutdown"}</td><td><code>{"ok":true}</code>, then the daemon drains and exits 0, and the agent does not respawn it</td></tr>
         <tr><td class="table-mono">sound</td><td class="table-mono">{"from":0,"op":"sound","play":3,"samples":9600,"t":81234567}</td><td>a playing mouth's: the run so far of the play's samples its output took back to back; none</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="docs-note">Errors are <code class="code">{"code":"&lt;code&gt;","ok":false}</code>, and clients
-    match on <code class="code">code</code>, never on other text. A request error leaves the connection
-    open; only <code class="code">too_long</code> and a refused hello close it.</p>
+  <p class="docs-note">Errors are <code>{"code":"&lt;code&gt;","ok":false}</code>, and clients
+    match on <code>code</code>, never on other text. A request error leaves the connection
+    open; only <code>too_long</code> and a refused hello close it.</p>
   <div class="table-wrap">
     <table data-table>
       <thead><tr><th>code</th><th>when</th></tr></thead>
       <tbody>
-        <tr><td class="table-mono">absent</td><td>a <code class="code">play</code> for a mouth no playing device streams (none connected, or a file-fed one)</td></tr>
+        <tr><td class="table-mono">absent</td><td>a <code>play</code> for a mouth no playing device streams (none connected, or a file-fed one)</td></tr>
         <tr><td class="table-mono">ahead</td><td>a frame half a frame or more before its track's end: the device's clock runs fast, and the frame was dropped</td></tr>
-        <tr><td class="table-mono">bad_frame</td><td><code class="code">pcm</code> is not 640 bytes as hex, or <code class="code">mic</code> (a mouth's: <code class="code">speaker</code>) is neither a string nor null; a give's <code class="code">pcm</code> is not 2 to 16384 bytes, whole samples, as hex</td></tr>
-        <tr><td class="table-mono">bad_request</td><td>not JSON, not an object, a missing or mistyped field; a kind, name or track not of <a href="#stream">the form</a>; <code class="code">frame</code> or <code class="code">pong</code> off a device, <code class="code">device</code>, <code class="code">engine</code>, <code class="code">feed</code>, <code class="code">hush</code>, <code class="code">listen</code>, <code class="code">partials</code>, <code class="code">play</code>, <code class="code">read</code> or <code class="code">say</code> on one; a <code class="code">read</code> whose <code class="code">from</code> is not before its <code class="code">to</code>; <code class="code">plays</code> on an ear, a <code class="code">play</code> or <code class="code">hush</code> naming an ear's track or a rate out of range, <code class="code">give</code> or <code class="code">end</code> off a play's connection or once its play is over, a second <code class="code">end</code>, any other op on a play's connection, <code class="code">sound</code> or <code class="code">done</code> off a playing mouth</td></tr>
-        <tr><td class="table-mono">busy</td><td>a <code class="code">play</code> for a mouth that has one open; nothing changed</td></tr>
+        <tr><td class="table-mono">bad_frame</td><td><code>pcm</code> is not 640 bytes as hex, or <code>mic</code> (a mouth's: <code>speaker</code>) is neither a string nor null; a give's <code>pcm</code> is not 2 to 16384 bytes, whole samples, as hex</td></tr>
+        <tr><td class="table-mono">bad_request</td><td>not JSON, not an object, a missing or mistyped field; a kind, name or track not of <a href="#stream">the form</a>; <code>frame</code> or <code>pong</code> off a device, <code>device</code>, <code>engine</code>, <code>feed</code>, <code>hush</code>, <code>listen</code>, <code>partials</code>, <code>play</code>, <code>read</code> or <code>say</code> on one; a <code>read</code> whose <code>from</code> is not before its <code>to</code>; <code>plays</code> on an ear, a <code>play</code> or <code>hush</code> naming an ear's track or a rate out of range, <code>give</code> or <code>end</code> off a play's connection or once its play is over, a second <code>end</code>, any other op on a play's connection, <code>sound</code> or <code>done</code> off a playing mouth</td></tr>
+        <tr><td class="table-mono">busy</td><td>a <code>play</code> for a mouth that has one open; nothing changed</td></tr>
         <tr><td class="table-mono">closed</td><td>a frame while the ears are closed; it was not taken</td></tr>
-        <tr><td class="table-mono">gone</td><td>a <code class="code">read</code> from before now less the window</td></tr>
+        <tr><td class="table-mono">gone</td><td>a <code>read</code> from before now less the window</td></tr>
         <tr><td class="table-mono">io</td><td>a write to the log or a segment failed; the request took no effect, though a segment it closed on the way stays closed, logged, so a retry repeats nothing</td></tr>
         <tr><td class="table-mono">proto</td><td>the hello's protocol is not the daemon's</td></tr>
-        <tr><td class="table-mono">quiet</td><td>a <code class="code">play</code> while quiet is on</td></tr>
-        <tr><td class="table-mono">stopping</td><td>a request other than <code class="code">health</code> once the drain has logged <code class="code">stop</code></td></tr>
-        <tr><td class="table-mono">taken</td><td>a <code class="code">device</code> for a track another device is streaming</td></tr>
+        <tr><td class="table-mono">quiet</td><td>a <code>play</code> while quiet is on</td></tr>
+        <tr><td class="table-mono">stopping</td><td>a request other than <code>health</code> once the drain has logged <code>stop</code></td></tr>
+        <tr><td class="table-mono">taken</td><td>a <code>device</code> for a track another device is streaming</td></tr>
         <tr><td class="table-mono">too_long</td><td>the line is over the <a href="#framing">limit</a></td></tr>
         <tr><td class="table-mono">unknown_op</td><td>an op this protocol does not have, a second hello included</td></tr>
-        <tr><td class="table-mono">unsynced</td><td>a frame or a <code class="code">sound</code> before its device's first <code class="code">pong</code>: it has no place on the timeline yet</td></tr>
+        <tr><td class="table-mono">unsynced</td><td>a frame or a <code>sound</code> before its device's first <code>pong</code>: it has no place on the timeline yet</td></tr>
       </tbody>
     </table>
   </div>
@@ -183,9 +170,9 @@
   <p class="docs-note">Every event is one line, in the log and on a feed:</p>
   <pre class="tree">{"boot":7,"e":{"kind":"quiet","on":true},"seq":13,"t":"2026-11-22T18:09:40.118Z"}</pre>
   <ul class="stack">
-    <li><code class="code">seq</code> starts at 1 in each boot and rises by 1. <code class="code">(boot, seq)</code>
-      is an event's position, ordered by <code class="code">boot</code>, then <code class="code">seq</code>.</li>
-    <li><code class="code">t</code> is UTC, RFC 3339, to the millisecond.</li>
+    <li><code>seq</code> starts at 1 in each boot and rises by 1. <code>(boot, seq)</code>
+      is an event's position, ordered by <code>boot</code>, then <code>seq</code>.</li>
+    <li><code>t</code> is UTC, RFC 3339, to the millisecond.</li>
   </ul>
   <div class="table-wrap">
     <table data-table>
@@ -195,20 +182,20 @@
         <tr><td class="table-mono">ears</td><td class="table-mono">on</td><td>the ears opened or closed</td></tr>
         <tr><td class="table-mono">hole</td><td class="table-mono">[mic,] samples, start, track</td><td>a gap in a track's frames this boot, or another microphone, logged as the frame after it arrives</td></tr>
         <tr><td class="table-mono">keep</td><td class="table-mono">archive, window</td><td>the window or archive was set</td></tr>
-        <tr><td class="table-mono">play</td><td class="table-mono">play, rate, track</td><td>a play opened on the mouth <code class="code">track</code>; <code class="code">play</code> counts plays from 1 across every boot, never reused</td></tr>
-        <tr><td class="table-mono">played</td><td class="table-mono">dropped, given, play, played, reason, track</td><td>the play is over, its counts in its own samples at its <code class="code">rate</code>: <code class="code">given</code> = <code class="code">played</code> + <code class="code">dropped</code> (<a href="#plays">plays</a>); the next boot's for a play a kill left open has neither <code class="code">given</code> nor <code class="code">dropped</code></td></tr>
-        <tr><td class="table-mono">quiet</td><td class="table-mono">on</td><td>the quiet setting changed: health's <code class="code">quiet</code> is <code class="code">on</code> from here; on, every open play ends <code class="code">quiet</code> after it</td></tr>
-        <tr><td class="table-mono">sound</td><td class="table-mono">from, play, samples, start, track</td><td>one run of the play's samples, <code class="code">from</code> up to <code class="code">from</code> + <code class="code">samples</code>, that the output took back to back, the first sounding at <code class="code">start</code>; logged when the run ends, before the next run's and the <code class="code">played</code></td></tr>
-        <tr><td class="table-mono">segment</td><td class="table-mono">[mic,] n, path, samples, start, track</td><td>a segment closed; <code class="code">path</code> is under the root, <code class="code">audio/&lt;boot&gt;/&lt;track&gt;/&lt;n&gt;.pcm</code></td></tr>
-        <tr><td class="table-mono">stop</td><td class="table-mono">reason</td><td>the drain's last event, after every play's <code class="code">played</code>, say's <code class="code">spoken</code>, engine's <code class="code">engine</code> off and open segment's <code class="code">segment</code>: health's <code class="code">state</code> is <code class="code">stopping</code> from here, and nothing follows it in this boot; a killed boot has none</td></tr>
+        <tr><td class="table-mono">play</td><td class="table-mono">play, rate, track</td><td>a play opened on the mouth <code>track</code>; <code>play</code> counts plays from 1 across every boot, never reused</td></tr>
+        <tr><td class="table-mono">played</td><td class="table-mono">dropped, given, play, played, reason, track</td><td>the play is over, its counts in its own samples at its <code>rate</code>: <code>given</code> = <code>played</code> + <code>dropped</code> (<a href="#plays">plays</a>); the next boot's for a play a kill left open has neither <code>given</code> nor <code>dropped</code></td></tr>
+        <tr><td class="table-mono">quiet</td><td class="table-mono">on</td><td>the quiet setting changed: health's <code>quiet</code> is <code>on</code> from here; on, every open play ends <code>quiet</code> after it</td></tr>
+        <tr><td class="table-mono">sound</td><td class="table-mono">from, play, samples, start, track</td><td>one run of the play's samples, <code>from</code> up to <code>from</code> + <code>samples</code>, that the output took back to back, the first sounding at <code>start</code>; logged when the run ends, before the next run's and the <code>played</code></td></tr>
+        <tr><td class="table-mono">segment</td><td class="table-mono">[mic,] n, path, samples, start, track</td><td>a segment closed; <code>path</code> is under the root, <code>audio/&lt;boot&gt;/&lt;track&gt;/&lt;n&gt;.pcm</code></td></tr>
+        <tr><td class="table-mono">stop</td><td class="table-mono">reason</td><td>the drain's last event, after every play's <code>played</code>, say's <code>spoken</code>, engine's <code>engine</code> off and open segment's <code>segment</code>: health's <code>state</code> is <code>stopping</code> from here, and nothing follows it in this boot; a killed boot has none</td></tr>
         <tr><td class="table-mono">track</td><td class="table-mono">[mic,] start, track</td><td>a track's first frame this boot</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="docs-note"><code class="code">[mic,]</code>: the microphone the event's frames name, absent when
-    they name none; on a mouth's track the output they sounded on, <code class="code">speaker</code>,
+  <p class="docs-note"><code>[mic,]</code>: the microphone the event's frames name, absent when
+    they name none; on a mouth's track the output they sounded on, <code>speaker</code>,
     by the same rule.</p>
-  <p class="docs-note">Additive, so no <code class="code">proto</code> bump: a new kind, a new field on
+  <p class="docs-note">Additive, so no <code>proto</code> bump: a new kind, a new field on
     an event or a reply, a new op, a new error code. Clients ignore kinds and fields they do not know.</p>
 </section>
 
@@ -217,15 +204,15 @@
     <h2 class="h2">The log</h2>
   </header>
   <ul class="stack">
-    <li><code class="code">&lt;root&gt;/events.ndjson</code>, append-only, one event per line, written in
+    <li><code>&lt;root&gt;/events.ndjson</code>, append-only, one event per line, written in
       one unbuffered write before the event reaches any feed and before the request that caused it
       is answered. There is no fsync: an event survives a kill, not a power loss.</li>
     <li>It is the daemon's durable state beside <a href="#audio">the audio</a>. On boot the daemon
-      derives from it <code class="code">boot</code> (the log's last boot plus 1),
-      <code class="code">quiet</code> and <code class="code">ears</code> (the last such event's
-      <code class="code">on</code>, default <code class="code">false</code>), the window and archive (the
-      last <code class="code">keep</code>, default 600 s and none), and the closed segments still under
-      <code class="code">audio/</code>, the next <code class="code">play</code> (the
+      derives from it <code>boot</code> (the log's last boot plus 1),
+      <code>quiet</code> and <code>ears</code> (the last such event's
+      <code>on</code>, default <code>false</code>), the window and archive (the
+      last <code>keep</code>, default 600 s and none), and the closed segments still under
+      <code>audio/</code>, the next <code>play</code> (the
       log's last plus 1) and the plays a kill left open (<a href="#plays">plays</a>). A torn last line,
       left by a kill mid-write, is cut off.</li>
   </ul>
@@ -236,13 +223,13 @@
     <h2 class="h2">Feed</h2>
   </header>
   <ul class="stack">
-    <li>After the <code class="code">feed</code> reply the daemon sends events, one per line, and reads
+    <li>After the <code>feed</code> reply the daemon sends events, one per line, and reads
       nothing more but the end of stream, which ends the feed at once; a client with a request
       opens another connection.</li>
-    <li><code class="code">"after":null</code> starts at the current boot's first event.
-      <code class="code">"after":{"boot":b,"seq":s}</code> starts after the event at exactly that
+    <li><code>"after":null</code> starts at the current boot's first event.
+      <code>"after":{"boot":b,"seq":s}</code> starts after the event at exactly that
       position, later boots included; a position the log does not hold starts at the current boot's
-      first event, and the reply says <code class="code">"reset":true</code>.</li>
+      first event, and the reply says <code>"reset":true</code>.</li>
     <li>Replay and live events are one gapless, duplicate-free sequence.</li>
     <li>A feed with 1024 events queued and unsent is disconnected (what the socket buffers hold is on
       top of that); it reconnects from its last position.</li>
@@ -255,19 +242,19 @@
     <h2 class="h2">The stream</h2>
   </header>
   <ul class="stack">
-    <li>One timeline: the daemon's clock, microseconds since the epoch. Every <code class="code">start</code>,
-      <code class="code">from</code>, <code class="code">to</code> and <code class="code">ping</code>, and the
-      <code class="code">t</code> of a reply or a frame sent to a reader, is on it; only the
-      <code class="code">t</code> a device sends is on the device's own clock.</li>
+    <li>One timeline: the daemon's clock, microseconds since the epoch. Every <code>start</code>,
+      <code>from</code>, <code>to</code> and <code>ping</code>, and the
+      <code>t</code> of a reply or a frame sent to a reader, is on it; only the
+      <code>t</code> a device sends is on the device's own clock.</li>
     <li>A frame is 20 ms of 16 kHz mono 16-bit little-endian PCM, 640 bytes, carried as 1280 lowercase hex
       digits so every message stays one JSON line. 320 samples; a sample is 62.5 µs, and a time
       between two samples takes the earlier.</li>
-    <li>A track is <code class="code">&lt;kind&gt;-&lt;name&gt;</code>: kind <code class="code">ear</code> (what a
-      device heard) or <code class="code">mouth</code> (what it played, as played), name 1 to 64 of
-      <code class="code">A–Z a–z 0–9 - _</code>. One device streams a track at a time.</li>
+    <li>A track is <code>&lt;kind&gt;-&lt;name&gt;</code>: kind <code>ear</code> (what a
+      device heard) or <code>mouth</code> (what it played, as played), name 1 to 64 of
+      <code>A–Z a–z 0–9 - _</code>. One device streams a track at a time.</li>
     <li>The ears are open or closed, closed by default, kept across restarts. Closed, devices stay
-      connected and their frames are refused <code class="code">closed</code>; closing them closes every
-      open segment. Every device is told each change: <code class="code">{"ears":false}</code>.</li>
+      connected and their frames are refused <code>closed</code>; closing them closes every
+      open segment. Every device is told each change: <code>{"ears":false}</code>.</li>
   </ul>
 </section>
 
@@ -276,36 +263,36 @@
     <h2 class="h2">Devices</h2>
   </header>
   <ul class="stack">
-    <li>After its <code class="code">device</code> reply a connection sends frames and pongs. What it
-      reads back is a reply (it carries <code class="code">ok</code>, answering its last frame) or a
-      notice of the ears; any line carrying <code class="code">ping</code> is answered with a
-      <code class="code">pong</code> holding that ping and the device's clock.</li>
+    <li>After its <code>device</code> reply a connection sends frames and pongs. What it
+      reads back is a reply (it carries <code>ok</code>, answering its last frame) or a
+      notice of the ears; any line carrying <code>ping</code> is answered with a
+      <code>pong</code> holding that ping and the device's clock.</li>
     <li>The device reply carries a ping, and a frame's reply carries the next once
-      <code class="code">$RIFT_PING_MS</code> (<a href="index.html#environment">default</a> 10 s) has
-      passed since the last. The device's clock read the pong's <code class="code">t</code> between
+      <code>$RIFT_PING_MS</code> (<a href="index.html#environment">default</a> 10 s) has
+      passed since the last. The device's clock read the pong's <code>t</code> between
       the ping's sending and the pong's reading: the first pong is placed at the midpoint, and a
       later one moves the offset only as far as that span proves it wrong, so a late pong moves no
       frame and a stepped clock is followed to within one round trip. The first placement may be
       off by half that first round trip, long on a busy machine: a later pong moving it half a
       frame or more leaves a hole, or, moving it back, refuses frames
-      <code class="code">ahead</code> for as long as it moved. Each frame is placed by that
+      <code>ahead</code> for as long as it moved. Each frame is placed by that
       offset, never later than it is read. A device stamps its frames on the clock its pongs read,
       and answers a ping as it arrives. A frame before the first pong is refused
-      <code class="code">unsynced</code>. Pings ride frame replies, so an idle device is not
+      <code>unsynced</code>. Pings ride frame replies, so an idle device is not
       re-measured until it sends again.</li>
-    <li>A track's first frame in a boot starts it (<code class="code">track</code>). A frame half a
-      frame or more past the track's end closes the open segment and is a <code class="code">hole</code>
-      from that end; one half a frame or more before it is refused <code class="code">ahead</code>, so a
+    <li>A track's first frame in a boot starts it (<code>track</code>). A frame half a
+      frame or more past the track's end closes the open segment and is a <code>hole</code>
+      from that end; one half a frame or more before it is refused <code>ahead</code>, so a
       fast clock never runs a track ahead of the device; any other frame goes at the end, so jitter
       never splits a track. Each frame is
       on disk and with every listener before its reply.</li>
-    <li>A frame may name its microphone, <code class="code">mic</code>. A segment holds one
+    <li>A frame may name its microphone, <code>mic</code>. A segment holds one
       microphone's frames: a frame naming another than the track's last (none counts as one) closes
-      the open segment and opens with a <code class="code">hole</code>, however short, zero samples
-      included. The <code class="code">track</code>, <code class="code">hole</code> and
-      <code class="code">segment</code> events carry it, and the archive's index with them; a segment
+      the open segment and opens with a <code>hole</code>, however short, zero samples
+      included. The <code>track</code>, <code>hole</code> and
+      <code>segment</code> events carry it, and the archive's index with them; a segment
       a kill left open takes the microphone of its track's last event of that boot. A mouth's frame
-      names its output, <code class="code">speaker</code>, under the same rule.</li>
+      names its output, <code>speaker</code>, under the same rule.</li>
   </ul>
 </section>
 
@@ -317,71 +304,71 @@
       what waits, waits in the mouth.</p>
   </header>
   <ul class="stack">
-    <li><strong>One play at a time per mouth.</strong> A <code class="code">play</code> for a mouth
-      with one open is refused <code class="code">busy</code>, for one no playing device streams
-      <code class="code">absent</code>, while quiet is on <code class="code">quiet</code>. Its reply
-      numbers it (<code class="code">play</code>, logged as the <code class="code">play</code> event),
-      and the connection is then the play's: it carries <code class="code">give</code>s and one
-      <code class="code">end</code>, any other op refused <code class="code">bad_request</code>.</li>
-    <li><strong>Giving.</strong> <code class="code">pcm</code> is 16-bit mono little-endian at the
-      play's <code class="code">rate</code>, 2 to 16384 bytes of whole samples as lowercase hex (a line
+    <li><strong>One play at a time per mouth.</strong> A <code>play</code> for a mouth
+      with one open is refused <code>busy</code>, for one no playing device streams
+      <code>absent</code>, while quiet is on <code>quiet</code>. Its reply
+      numbers it (<code>play</code>, logged as the <code>play</code> event),
+      and the connection is then the play's: it carries <code>give</code>s and one
+      <code>end</code>, any other op refused <code>bad_request</code>.</li>
+    <li><strong>Giving.</strong> <code>pcm</code> is 16-bit mono little-endian at the
+      play's <code>rate</code>, 2 to 16384 bytes of whole samples as lowercase hex (a line
       of at most 32 KiB). A give is given as it is read: counted, then passed to the mouth. Its reply
-      is withheld while the mouth holds <code class="code">$RIFT_AHEAD_MS</code> (default 200) or more
+      is withheld while the mouth holds <code>$RIFT_AHEAD_MS</code> (default 200) or more
       of the play given and not yet taken by its output, so a giver faster than real time is paced by
       its replies and the mouth holds at most that plus one give; a giver that sends ahead of its
       replies leaves the rest in the socket, not yet read. The daemon passes each give to the mouth
       on the mouth's own queue; one full (a mouth not reading) is dropped as a slow feed is, and the
-      play ends <code class="code">mouth</code>.</li>
+      play ends <code>mouth</code>.</li>
     <li><strong>The end.</strong> Every play ends in one line to its giver, the
-      <code class="code">played</code> event's fields and <code class="code">seq</code>, with no
-      <code class="code">ok</code>, then the end of stream:
-      <code class="code">{"dropped":0,"given":72000,"play":3,"played":72000,"reason":"end","seq":42,"track":"mouth-desk"}</code>.
-      A give whose reply was withheld is answered first; one read after <code class="code">end</code>,
-      a hush or the play's end is refused <code class="code">bad_request</code>, never counted or
-      passed on. A play given nothing ends at once at its <code class="code">end</code> or its hush,
+      <code>played</code> event's fields and <code>seq</code>, with no
+      <code>ok</code>, then the end of stream:
+      <code>{"dropped":0,"given":72000,"play":3,"played":72000,"reason":"end","seq":42,"track":"mouth-desk"}</code>.
+      A give whose reply was withheld is answered first; one read after <code>end</code>,
+      a hush or the play's end is refused <code>bad_request</code>, never counted or
+      passed on. A play given nothing ends at once at its <code>end</code> or its hush,
       with its reason, its mouth never having held any of it. A giver that leaves after
-      <code class="code">end</code> leaves its play playing out, with no one to tell.</li>
+      <code>end</code> leaves its play playing out, with no one to tell.</li>
     <li><strong>A stall.</strong> A play whose mouth owes progress (the play's end after
-      <code class="code">end</code>, or given past what its output took by more than 64 samples, the
+      <code>end</code>, or given past what its output took by more than 64 samples, the
       interpolator's window both sides, which waits on the next give and is owed nothing, so a giver
       may pause as long as it likes) and has reported nothing since its last report, give or
-      <code class="code">end</code>, whichever is latest, for
-      <code class="code">$RIFT_STALL_MS</code> (default 15000, checked every second) ends
-      <code class="code">mouth</code>, its giver answered, its mouth told to drop it: an output
+      <code>end</code>, whichever is latest, for
+      <code>$RIFT_STALL_MS</code> (default 15000, checked every second) ends
+      <code>mouth</code>, its giver answered, its mouth told to drop it: an output
       failed or stuck in place never holds a giver, and a giver gone while its reply is withheld is
       seen then at the latest.</li>
-    <li><strong>Reasons.</strong> <code class="code">end</code>: the giver sent
-      <code class="code">end</code> and the mouth took all it was given.
-      <code class="code">hush</code>: a <code class="code">hush</code> request.
-      <code class="code">quiet</code>: quiet was set on. <code class="code">left</code>: the giver's
-      connection ended before <code class="code">end</code>, which hushes the play.
-      <code class="code">mouth</code>: the mouth's connection ended, its queue was full, it said
-      <code class="code">done</code> unasked, it stalled, or it had not answered a hush within 1 s and
+    <li><strong>Reasons.</strong> <code>end</code>: the giver sent
+      <code>end</code> and the mouth took all it was given.
+      <code>hush</code>: a <code>hush</code> request.
+      <code>quiet</code>: quiet was set on. <code>left</code>: the giver's
+      connection ended before <code>end</code>, which hushes the play.
+      <code>mouth</code>: the mouth's connection ended, its queue was full, it said
+      <code>done</code> unasked, it stalled, or it had not answered a hush within 1 s and
       was cut.
-      <code class="code">stop</code>: the daemon's drain. <code class="code">lost</code>: a kill; the
+      <code>stop</code>: the daemon's drain. <code>lost</code>: a kill; the
       next boot's.</li>
     <li><strong>Counts.</strong> Every count is in the play's own samples at its rate.
-      <code class="code">played</code> is how many its mouth's output took, in order from the first,
-      each sounding once that output's latency has passed; <code class="code">dropped</code> the rest
-      of <code class="code">given</code>, never sounded. The play's <code class="code">sound</code>
-      events, in order, are contiguous runs from 0 whose <code class="code">samples</code> sum to
-      <code class="code">played</code>: a run ends where the output took anything else (the
-      mouth ran dry, its output was reopened), so sample <code class="code">from</code> + <i>k</i>
-      sounded at <code class="code">start</code> + <i>k</i> / <code class="code">rate</code> s.
-      <code class="code">start</code> is on the daemon's clock, the mouth's own converted by its
+      <code>played</code> is how many its mouth's output took, in order from the first,
+      each sounding once that output's latency has passed; <code>dropped</code> the rest
+      of <code>given</code>, never sounded. The play's <code>sound</code>
+      events, in order, are contiguous runs from 0 whose <code>samples</code> sum to
+      <code>played</code>: a run ends where the output took anything else (the
+      mouth ran dry, its output was reopened), so sample <code>from</code> + <i>k</i>
+      sounded at <code>start</code> + <i>k</i> / <code>rate</code> s.
+      <code>start</code> is on the daemon's clock, the mouth's own converted by its
       ping offset and not capped at now: it may lie up to the output's latency after the event's
-      <code class="code">t</code>.</li>
+      <code>t</code>.</li>
     <li><strong>A hush.</strong> The daemon tells the mouth, which drops everything the play has
-      queued at once and reports its last <code class="code">sound</code>, then, once the track's
-      frame holding the play's last sample has been sent, <code class="code">done</code>; then the
-      <code class="code">sound</code> and <code class="code">played</code> events, the mouth's open
+      queued at once and reports its last <code>sound</code>, then, once the track's
+      frame holding the play's last sample has been sent, <code>done</code>; then the
+      <code>sound</code> and <code>played</code> events, the mouth's open
       segment closed, the hush's reply and the giver's line. What the output took before the hush
       still sounds and is counted played. A mouth cut for not answering has its play ended at its
       last report.</li>
   </ul>
   <p class="docs-note">On a feed, a play of 3 s at 24 kHz that ran to its end, then one hushed
     1.25 s in, its giver 350 ms ahead (the mouth's own track events, when the ears are open,
-    interleave, its segment closing at each <code class="code">played</code>):</p>
+    interleave, its segment closing at each <code>played</code>):</p>
   <pre class="tree">{"boot":7,"e":{"kind":"play","play":3,"rate":24000,"track":"mouth-desk"},"seq":40,"t":"2026-11-22T18:10:00.004Z"}
 {"boot":7,"e":{"from":0,"kind":"sound","play":3,"samples":72000,"start":1764000000021000,"track":"mouth-desk"},"seq":41,"t":"2026-11-22T18:10:03.008Z"}
 {"boot":7,"e":{"dropped":0,"given":72000,"kind":"played","play":3,"played":72000,"reason":"end","track":"mouth-desk"},"seq":42,"t":"2026-11-22T18:10:03.008Z"}
@@ -391,18 +378,18 @@
   <ul class="stack">
     <li><strong>The mouth's side.</strong> A playing device reads, beside replies, pings and notices
       of the ears,
-      <code class="code">{"pcm":"…","play":3,"rate":24000}</code> (a give, passed on as given),
-      <code class="code">{"end":3}</code> (play out what is queued, then <code class="code">done</code>)
-      and <code class="code">{"hush":3}</code> (drop it now, then <code class="code">done</code>). It sends
-      <code class="code">sound</code>, its play's current run (<code class="code">from</code>,
-      <code class="code">samples</code> so far, <code class="code">t</code> the first sample's sounding
+      <code>{"pcm":"…","play":3,"rate":24000}</code> (a give, passed on as given),
+      <code>{"end":3}</code> (play out what is queued, then <code>done</code>)
+      and <code>{"hush":3}</code> (drop it now, then <code>done</code>). It sends
+      <code>sound</code>, its play's current run (<code>from</code>,
+      <code>samples</code> so far, <code>t</code> the first sample's sounding
       on its own clock), every 20 ms of output and as each run ends; a new
-      <code class="code">from</code> starts the next run and logs the last. <code class="code">sound</code>
-      and <code class="code">done</code> naming a play that is not open are ignored; a
-      <code class="code">done</code> for one neither ended nor hushed ends it
-      <code class="code">mouth</code>. The mouth ignores a give for a play it has ended or finished,
-      and an <code class="code">end</code> or hush for one it never held. A device without
-      <code class="code">plays</code>, the file-fed mouth among them, only streams its track.</li>
+      <code>from</code> starts the next run and logs the last. <code>sound</code>
+      and <code>done</code> naming a play that is not open are ignored; a
+      <code>done</code> for one neither ended nor hushed ends it
+      <code>mouth</code>. The mouth ignores a give for a play it has ended or finished,
+      and an <code>end</code> or hush for one it never held. A device without
+      <code>plays</code>, the file-fed mouth among them, only streams its track.</li>
     <li><strong>Its track.</strong> The mouth's frames are what its output took, at 16 kHz, cut on
       one 20 ms grid from the output's open and stamped from the output's callback plus the latency
       the system reports for it; a frame is sent once its last sample has sounded, so no frame is
@@ -412,13 +399,13 @@
       daemon closes the mouth's open segment as each play ends, so nothing of a mouth outlives the
       window. While the ears are closed it sends none, as an ear; plays go on.</li>
     <li><strong>Lost and re-derived.</strong> The drain hushes each open play in turn inside
-      <code class="code">$RIFT_DRAIN_MS</code>, one whose mouth has not answered by then ended at its
-      last report, and logs each <code class="code">played</code> (<code class="code">stop</code>)
-      before <code class="code">stop</code>. A kill leaves plays with a
-      <code class="code">play</code> and no <code class="code">played</code>; the next boot logs one
-      for each, <code class="code">"reason":"lost"</code>, <code class="code">played</code> the sum of
-      its logged <code class="code">sound</code>s and no <code class="code">given</code> or
-      <code class="code">dropped</code>: the run under way at the kill is not on disk, only, when the
+      <code>$RIFT_DRAIN_MS</code>, one whose mouth has not answered by then ended at its
+      last report, and logs each <code>played</code> (<code>stop</code>)
+      before <code>stop</code>. A kill leaves plays with a
+      <code>play</code> and no <code>played</code>; the next boot logs one
+      for each, <code>"reason":"lost"</code>, <code>played</code> the sum of
+      its logged <code>sound</code>s and no <code>given</code> or
+      <code>dropped</code>: the run under way at the kill is not on disk, only, when the
       ears were open, the mouth's frames up to it. The mouth, its connection gone, drops what it
       holds; a giver's connection ends without its line, an unknown outcome.</li>
   </ul>
@@ -429,10 +416,10 @@
     <h2 class="h2">Audio on disk</h2>
   </header>
   <ul class="stack">
-    <li><code class="code">&lt;root&gt;/audio/&lt;boot&gt;/&lt;track&gt;/&lt;n&gt;.pcm</code>, raw frames appended as they
-      arrive. A segment closes, with its <code class="code">segment</code> event, once
-      <code class="code">$RIFT_SEGMENT_MS</code> long (default 10 s, in whole frames), at a hole, as its
-      device leaves, as the ears close and in the drain; <code class="code">n</code> counts a track's
+    <li><code>&lt;root&gt;/audio/&lt;boot&gt;/&lt;track&gt;/&lt;n&gt;.pcm</code>, raw frames appended as they
+      arrive. A segment closes, with its <code>segment</code> event, once
+      <code>$RIFT_SEGMENT_MS</code> long (default 10 s, in whole frames), at a hole, as its
+      device leaves, as the ears close and in the drain; <code>n</code> counts a track's
       segments in its boot.</li>
     <li>A hole writes nothing; a reader gets silence for it. It is logged when the track's next frame
       arrives in the same boot, so a device that never returns, or returns after a restart, leaves no
@@ -440,15 +427,15 @@
     <li>A kill leaves the open segments without events. The next boot cuts each one to whole frames and
       closes it with its event, its start where its track's last event of that boot ended: a restart
       loses at most the frames not yet written.</li>
-    <li>The sweep, at each segment's close, each <code class="code">keep</code>, each boot and every
+    <li>The sweep, at each segment's close, each <code>keep</code>, each boot and every
       second, so the window holds while nothing streams: a closed
-      segment that ended more than the window ago leaves <code class="code">audio/</code>, moved by a
+      segment that ended more than the window ago leaves <code>audio/</code>, moved by a
       thread of the daemon's own, so a slow archive disk holds up no request. With an
-      archive it is copied to the same path under it, its <code class="code">segment</code> event as
-      logged is appended to the archive's <code class="code">index.ndjson</code>, then it is removed;
+      archive it is copied to the same path under it, its <code>segment</code> event as
+      logged is appended to the archive's <code>index.ndjson</code>, then it is removed;
       with none it is deleted. One that fails stays for the next sweep. A kill between the index line
       and the removal repeats the line at the next sweep: a reader of the index takes the last line per
-      <code class="code">path</code>. Nothing deletes from the archive.</li>
+      <code>path</code>. Nothing deletes from the archive.</li>
   </ul>
 </section>
 
@@ -457,13 +444,13 @@
     <h2 class="h2">Readers</h2>
   </header>
   <ul class="stack">
-    <li>After the <code class="code">read</code> reply the daemon sends the range as frames,
-      <code class="code">{"pcm":"…","t":1764000000000000}</code>, from <code class="code">from</code> in
-      20 ms steps (the last may be shorter), silence wherever nothing is held, <code class="code">to</code>
+    <li>After the <code>read</code> reply the daemon sends the range as frames,
+      <code>{"pcm":"…","t":1764000000000000}</code>, from <code>from</code> in
+      20 ms steps (the last may be shorter), silence wherever nothing is held, <code>to</code>
       capped at now; then the end of stream. It streams from disk a segment at a time, so a read of any
       length holds a segment or two. A range starting before now less the window is
-      <code class="code">gone</code>; the archive is for other readers.</li>
-    <li>After the <code class="code">listen</code> reply the daemon sends each frame placed on the track,
+      <code>gone</code>; the archive is for other readers.</li>
+    <li>After the <code>listen</code> reply the daemon sends each frame placed on the track,
       the same shape, until it drops the client, as a <a href="#feed">feed</a> does (1024 frames
       behind). There is no replay: a client wanting the recent past reads it first.</li>
   </ul>
@@ -474,25 +461,25 @@
     <h2 class="h2">Client rules</h2>
   </header>
   <ul class="stack">
-    <li><code class="code">health</code>, <code class="code">feed</code>, <code class="code">quiet</code>,
-      <code class="code">ears</code>, <code class="code">keep</code>, <code class="code">listen</code> and
-      <code class="code">read</code> are safe to retry; <code class="code">shutdown</code> and a
-      <code class="code">frame</code> only when the request was provably not sent, since a frame sent
-      twice lands twice. <code class="code">hush</code> and <code class="code">play</code> are safe
+    <li><code>health</code>, <code>feed</code>, <code>quiet</code>,
+      <code>ears</code>, <code>keep</code>, <code>listen</code> and
+      <code>read</code> are safe to retry; <code>shutdown</code> and a
+      <code>frame</code> only when the request was provably not sent, since a frame sent
+      twice lands twice. <code>hush</code> and <code>play</code> are safe
       to retry: a play opened on a connection that then
-      ended is ended by it (<code class="code">left</code>), so a retry meets at most
-      <code class="code">busy</code> until that is logged; a <code class="code">give</code> belongs to
+      ended is ended by it (<code>left</code>), so a retry meets at most
+      <code>busy</code> until that is logged; a <code>give</code> belongs to
       its connection and dies with it.</li>
     <li>A request whose connection ends before its reply, after it was sent, has an unknown outcome,
       as does an error code the client does not know.</li>
-    <li>A client's own codes, beside the daemon's: <code class="code">down</code>, the request provably
-      not sent (no connection, or none past hello), and <code class="code">unknown</code>, its outcome
-      unknown. The <code class="code">rift</code> command line prints either as
-      <code class="code">{"code":"&lt;code&gt;","ok":false}</code>.</li>
-    <li>An event moves a health read only when it is of that health's <code class="code">boot</code>:
+    <li>A client's own codes, beside the daemon's: <code>down</code>, the request provably
+      not sent (no connection, or none past hello), and <code>unknown</code>, its outcome
+      unknown. The <code>rift</code> command line prints either as
+      <code>{"code":"&lt;code&gt;","ok":false}</code>.</li>
+    <li>An event moves a health read only when it is of that health's <code>boot</code>:
       a replay from an earlier position carries earlier boots' events, which the fresher read
       already supersedes.</li>
-    <li>A client whose hello is refused <code class="code">proto</code> says so in one line naming the
+    <li>A client whose hello is refused <code>proto</code> says so in one line naming the
       daemon's protocol and version, its own, and the fix.</li>
   </ul>
 </section>
@@ -503,91 +490,91 @@
     <p class="docs-note">An engine is a client that does one kind of work on one track and reports
       results, which the daemon checks and logs as events (<a href="index.html#engines">the
       design</a>). All of it is served but the echo engine's clean track, marked next. Every op,
-      field, event and code here is additive: <code class="code">proto</code> stays 1, and nothing
+      field, event and code here is additive: <code>proto</code> stays 1, and nothing
       above changes meaning.</p>
   </header>
   <ul class="stack">
     <li><strong>The connection.</strong> After hello,
-      <code class="code">{"from":null,"kind":"words","name":"transcribe","op":"engine","track":"ear-desk"}</code>.
-      <code class="code">kind</code> is <code class="code">echo</code> (on an ear's track),
-      <code class="code">speech</code> (a mouth's), <code class="code">talkers</code>,
-      <code class="code">turn</code> or <code class="code">words</code> (an ear's);
-      <code class="code">name</code> is of a track name's form.
-      <code class="code">from</code>, a talkers, turn or words engine's alone and required, is a time on the stream, <code class="code">null</code> for live, or
-      <code class="code">"through"</code>: from its kind's <code class="code">through</code> on the
-      track, live when that is <code class="code">null</code>, so one connection resumes; never
-      <code class="code">gone</code>, the replay starting at the oldest audio still held, since a
+      <code>{"from":null,"kind":"words","name":"transcribe","op":"engine","track":"ear-desk"}</code>.
+      <code>kind</code> is <code>echo</code> (on an ear's track),
+      <code>speech</code> (a mouth's), <code>talkers</code>,
+      <code>turn</code> or <code>words</code> (an ear's);
+      <code>name</code> is of a track name's form.
+      <code>from</code>, a talkers, turn or words engine's alone and required, is a time on the stream, <code>null</code> for live, or
+      <code>"through"</code>: from its kind's <code>through</code> on the
+      track, live when that is <code>null</code>, so one connection resumes; never
+      <code>gone</code>, the replay starting at the oldest audio still held, since a
       resume wants all it can have. The reply,
-      <code class="code">{"ok":true,"seq":20,"through":1764000000600000}</code>, logs
-      <code class="code">engine</code>; <code class="code">through</code>, a talkers, turn or
+      <code>{"ok":true,"seq":20,"through":1764000000600000}</code>, logs
+      <code>engine</code>; <code>through</code>, a talkers, turn or
       words engine's, is the latest time a logged report of that kind on that track names, any boot,
-      or <code class="code">null</code> (a turn engine's the later of its voices' starts and its
-      turns' ends, so a resume may replay from a voice on); an echo engine's carries <code class="code">ruled</code>
+      or <code>null</code> (a turn engine's the later of its voices' starts and its
+      turns' ends, so a resume may replay from a voice on); an echo engine's carries <code>ruled</code>
       instead, where its ruling starts (below). The connection is then the engine's: its reports, each
-      answered <code class="code">{"ok":true}</code> (with <code class="code">seq</code> when
-      logged), any other op <code class="code">bad_request</code>; every reply, a report's
-      included, echoes the request's <code class="code">id</code> when one is sent, so an engine
+      answered <code>{"ok":true}</code> (with <code>seq</code> when
+      logged), any other op <code>bad_request</code>; every reply, a report's
+      included, echoes the request's <code>id</code> when one is sent, so an engine
       matches replies to reports. Its end, however it comes, logs
-      <code class="code">engine</code> <code class="code">"on":false</code>.</li>
-    <li><strong>One per kind per track.</strong> A second <code class="code">engine</code> for a
-      kind and track held is refused <code class="code">taken</code>, as a device is.</li>
+      <code>engine</code> <code>"on":false</code>.</li>
+    <li><strong>One per kind per track.</strong> A second <code>engine</code> for a
+      kind and track held is refused <code>taken</code>, as a device is.</li>
     <li><strong>Trust.</strong> The daemon checks a report's form, never its truth: its times,
       order and fields, not whether a word, a turn, a mask or a label is right. Any process of the
       socket's user may connect as an engine of any kind no one holds and report what it likes,
-      and <code class="code">name</code> is its own word, so every result is a claim by whichever
-      process held that kind's slot. A client sees a change of engine in the <code class="code">engine</code> events, off then on,
-      and their <code class="code">name</code>, and can verify nothing more.</li>
+      and <code>name</code> is its own word, so every result is a claim by whichever
+      process held that kind's slot. A client sees a change of engine in the <code>engine</code> events, off then on,
+      and their <code>name</code>, and can verify nothing more.</li>
     <li><strong>No clock of its own.</strong> An engine is never pinged: every time it sends is one
       it read off what it was given, on the daemon's clock. A report naming a time past the end of
       the last frame it was given (an engine still replaying: the frames of its replay so far, never
       a live one it has not been sent), or starting before the latest time its kind of report names on
       that track (logged, any boot: a partial's the last final's end), is
-      <code class="code">bad_request</code> and logs nothing. A mask's on or off alone may lie up to
+      <code>bad_request</code> and logs nothing. A mask's on or off alone may lie up to
       1 s past what was heard (before a frame has come, past where its ruling starts), since a
       run's echo is known as it sounds, and no earlier than the engine's ruling, which starts where
       the track's frames passed on reach (any boot) as it connects, or past the latest mask when
-      later, as its reply's <code class="code">ruled</code> says; so no mask reaches a frame already
+      later, as its reply's <code>ruled</code> says; so no mask reaches a frame already
       passed on and none is unbounded.</li>
     <li><strong>What a talkers, turn or words engine reads.</strong> Its track's frames,
-      <code class="code">{"pcm":"…","t":1764000000000000}</code> as a reader's, from
-      <code class="code">from</code> (<code class="code">null</code>: where its frames reach as it
+      <code>{"pcm":"…","t":1764000000000000}</code> as a reader's, from
+      <code>from</code> (<code>null</code>: where its frames reach as it
       connects): replayed from disk, a segment the sweep moved read from the archive, until the
       replay has caught up, then live, one gapless, duplicate-free sequence as a feed's, so an
       engine slower than its ear is never dropped while it replays; a hole sends nothing, seen as a
-      jump in <code class="code">t</code>. A <code class="code">from</code> before now less the
-      window is <code class="code">gone</code>, and so is a replay meeting a segment in neither
-      place: <code class="code">{"code":"gone","ok":false}</code>, then the end of stream.
+      jump in <code>t</code>. A <code>from</code> before now less the
+      window is <code>gone</code>, and so is a replay meeting a segment in neither
+      place: <code>{"code":"gone","ok":false}</code>, then the end of stream.
       On an ear's track, samples the echo stage marked are zeros and their frame carries
-      <code class="code">"masked":true</code>; while an echo engine is connected, a live frame
+      <code>"masked":true</code>; while an echo engine is connected, a live frame
       waits until it has ruled on it. A talkers or words engine also reads each logged
-      <code class="code">turn</code> on its track, <code class="code">{"turn":{"end":…,"start":…}}</code>,
-      after the frame holding its <code class="code">end</code>, so it may finish a turn knowing it
-      has all of it, and each logged <code class="code">voice</code>,
-      <code class="code">{"voice":{"on":true,"start":…}}</code>, after the frame holding its
-      <code class="code">start</code> (an off's, the voice's end, as a turn's, before the turn it
+      <code>turn</code> on its track, <code>{"turn":{"end":…,"start":…}}</code>,
+      after the frame holding its <code>end</code>, so it may finish a turn knowing it
+      has all of it, and each logged <code>voice</code>,
+      <code>{"voice":{"on":true,"start":…}}</code>, after the frame holding its
+      <code>start</code> (an off's, the voice's end, as a turn's, before the turn it
       closes), so it knows where speech is; replayed alike. A turn line may come long after its end (a turn engine holding a turn it
       found unfinished), so a words engine keeps its audio past a turn's end until the line or
       its own rule closes it. Word times are as fine as the engine can give: one without per-word
       times may spread them within its span. 1024 live lines unsent drop the engine, as a listener.</li>
     <li><strong>What a talkers engine reports.</strong> Who was speaking, as spans
-      [<code class="code">start</code>, <code class="code">end</code>) that never overlap and rise, as
+      [<code>start</code>, <code>end</code>) that never overlap and rise, as
       finals do, each settled: never revised, so an engine whose labels change for recent audio
-      holds a span until they stop. A span's <code class="code">talkers</code> are the voices
-      speaking throughout it, each <code class="code">{"id":…,"score":…}</code>: none for nobody,
-      two or more for speech at once, a change in who speaks a new span. <code class="code">id</code>
+      holds a span until they stop. A span's <code>talkers</code> are the voices
+      speaking throughout it, each <code>{"id":…,"score":…}</code>: none for nobody,
+      two or more for speech at once, a change in who speaks a new span. <code>id</code>
       is a string for an enrolled voice, the label of a track name's form starting with a letter
       (so no label reads as a number) the engine was configured with, the same across connections
       and boots while its profile stands; or an integer for a
       voice matching none, numbered from 1 on each connection in the order first reported, never
-      reused on it and meaning nothing past it (the <code class="code">engine</code> events bracket
+      reused on it and meaning nothing past it (the <code>engine</code> events bracket
       a connection); one voice may take a new integer within a connection, as after an engine
-      starts its model afresh. <code class="code">score</code> is the engine's evidence that the span's
+      starts its model afresh. <code>score</code> is the engine's evidence that the span's
       audio is that enrolled voice, 0 to 1, higher closer, meaning nothing beyond its order within
       one engine and release, so no value of it is a cut the protocol promises; evidence, not
-      authentication. <code class="code">null</code> is an integer id's, and a label's the engine
+      authentication. <code>null</code> is an integer id's, and a label's the engine
       did not identify (a span too short to score, say). The talkers are
       ordered strings first, in byte order, then integers rising, each id once. A span is never
-      empty (<code class="code">start</code> before <code class="code">end</code>) and names at
+      empty (<code>start</code> before <code>end</code>) and names at
       most 16 talkers. A span's end is the engine's settled reach: no later span starts before it.
       Spans need not tile: time no span covers is unknown, never nobody's, and a span with no
       talkers is the only way to say nobody spoke. The engine cuts a span where the turn line it
@@ -595,40 +582,40 @@
       closes with it rather than with the next change; with no turn engine on the track it cuts at
       changes alone. Audio the echo stage masked is nobody's.</li>
     <li><strong>What an echo engine reads.</strong> Its ear's frames, live only, and, for every
-      mouth, each play's open (those open as it connects, with their runs so far, first) (<code class="code">{"play":3,"rate":24000,"track":"mouth-desk"}</code>),
+      mouth, each play's open (those open as it connects, with their runs so far, first) (<code>{"play":3,"rate":24000,"track":"mouth-desk"}</code>),
       each run as its mouth reports it, on the daemon's clock
-      (<code class="code">{"from":0,"play":3,"samples":960,"start":…,"track":"mouth-desk"}</code>),
-      and its end (<code class="code">{"played":3,"track":"mouth-desk"}</code>). It reports
-      <code class="code">mask</code> and <code class="code">ruled</code>; next, a clean track
-      (<code class="code">frame</code> below). One 1024 frames behind its ruling is dropped. With none connected, or once one
+      (<code>{"from":0,"play":3,"samples":960,"start":…,"track":"mouth-desk"}</code>),
+      and its end (<code>{"played":3,"track":"mouth-desk"}</code>). It reports
+      <code>mask</code> and <code>ruled</code>; next, a clean track
+      (<code>frame</code> below). One 1024 frames behind its ruling is dropped. With none connected, or once one
       leaves, frames go on unruled at once: the stage fails open, and the
-      <code class="code">engine</code> events record where. One leaving with its mask on has it
-      put off at its ruling, logged before its <code class="code">engine</code> off; a boot after
+      <code>engine</code> events record where. One leaving with its mask on has it
+      put off at its ruling, logged before its <code>engine</code> off; a boot after
       a kill puts a mask left on off as it starts.</li>
     <li><strong>What a speech engine reads.</strong> Its mouth's says:
-      <code class="code">{"say":5,"text":"…"}</code> per piece of text in order,
-      <code class="code">{"end":5}</code> (no more text) and <code class="code">{"hush":5}</code>
+      <code>{"say":5,"text":"…"}</code> per piece of text in order,
+      <code>{"end":5}</code> (no more text) and <code>{"hush":5}</code>
       (stop now). It gives the audio through the <a href="#plays">plays</a> path on a connection of
-      its own, <code class="code">{"op":"play","rate":24000,"say":5,"track":"mouth-desk"}</code>, one
-      play per say, ended only after the say's <code class="code">end</code> (before it, the play's
-      <code class="code">end</code> is <code class="code">bad_request</code>; after it,
-      <code class="code">{"ok":true}</code> and then the play's last line, as any play's); a play naming a say
-      that is not open on that mouth, or one already played, is <code class="code">bad_request</code>.</li>
+      its own, <code>{"op":"play","rate":24000,"say":5,"track":"mouth-desk"}</code>, one
+      play per say, ended only after the say's <code>end</code> (before it, the play's
+      <code>end</code> is <code>bad_request</code>; after it,
+      <code>{"ok":true}</code> and then the play's last line, as any play's); a play naming a say
+      that is not open on that mouth, or one already played, is <code>bad_request</code>.</li>
   </ul>
   <div class="table-wrap">
     <table data-table>
       <thead><tr><th>report</th><th>kind</th><th>line</th><th>rule; logged as</th></tr></thead>
       <tbody>
-        <tr><td class="table-mono">done</td><td>speech</td><td class="table-mono">{"op":"done","say":5}</td><td>after the say's <code class="code">end</code>, no play is coming (nothing to sound); the say ends <code class="code">end</code>, <code class="code">spoken</code> 0. Before its <code class="code">end</code> or with its play opened: <code class="code">bad_request</code></td></tr>
-        <tr><td class="table-mono">frame</td><td>echo</td><td class="table-mono">{"op":"frame","pcm":"…","t":…}</td><td>next, not served (refused <code class="code">bad_request</code>): the clean track's frame for the ear's frame at <code class="code">t</code>, at most one each; streamed to <code class="code">clean-&lt;name&gt;</code> as a device's frames are, segments and window alike</td></tr>
-        <tr><td class="table-mono">mark</td><td>speech</td><td class="table-mono">{"op":"mark","samples":21600,"say":5,"text":13}</td><td>the say's first <code class="code">text</code> characters (Unicode scalar values) have sounded once the play's sample <code class="code">samples</code> has; each past the last on both; not logged, kept for <code class="code">spoken</code></td></tr>
-        <tr><td class="table-mono">mask</td><td>echo</td><td class="table-mono">{"on":true,"op":"mask","start":…}</td><td>from an on's <code class="code">start</code> to its off's the ear is the machine hearing itself; on and off alternating from on, rising; <code class="code">mask</code></td></tr>
-        <tr><td class="table-mono">partial</td><td>words</td><td class="table-mono">{"end":…,"op":"partial","start":…,"words":[…]}</td><td>a hypothesis for audio after the last final, superseding the last partial; not logged, sent to <code class="code">partials</code> readers</td></tr>
-        <tr><td class="table-mono">ruled</td><td>echo</td><td class="table-mono">{"op":"ruled","to":…}</td><td>every sample before <code class="code">to</code> is ruled on; rising; releases the frames held for it; not logged</td></tr>
-        <tr><td class="table-mono">talkers</td><td>talkers</td><td class="table-mono">{"end":…,"op":"talkers","start":…,"talkers":[{"id":"enrolled-1","score":0.82},{"id":2,"score":null}]}</td><td>a settled span, as above, the <code class="code">score</code> always present; <code class="code">talkers</code>, each talker's two fields alone</td></tr>
-        <tr><td class="table-mono">turn</td><td>turn</td><td class="table-mono">{"end":…,"op":"turn","start":…}</td><td>a turn from the voice that began it to the voice's end that closed it; turns never overlap and rise; <code class="code">turn</code></td></tr>
-        <tr><td class="table-mono">voice</td><td>turn</td><td class="table-mono">{"on":true,"op":"voice","start":…}</td><td>speech starts (<code class="code">on</code>) or stops at <code class="code">start</code>, on and off alternating from on; <code class="code">voice</code></td></tr>
-        <tr><td class="table-mono">words</td><td>words</td><td class="table-mono">{"end":…,"op":"words","start":…,"words":[{"end":…,"start":…,"text":"hello"}]}</td><td>final words for [<code class="code">start</code>, <code class="code">end</code>), never revised; finals never overlap and rise, each word inside its span, the words rising; <code class="code">words</code></td></tr>
+        <tr><td class="table-mono">done</td><td>speech</td><td class="table-mono">{"op":"done","say":5}</td><td>after the say's <code>end</code>, no play is coming (nothing to sound); the say ends <code>end</code>, <code>spoken</code> 0. Before its <code>end</code> or with its play opened: <code>bad_request</code></td></tr>
+        <tr><td class="table-mono">frame</td><td>echo</td><td class="table-mono">{"op":"frame","pcm":"…","t":…}</td><td>next, not served (refused <code>bad_request</code>): the clean track's frame for the ear's frame at <code>t</code>, at most one each; streamed to <code>clean-&lt;name&gt;</code> as a device's frames are, segments and window alike</td></tr>
+        <tr><td class="table-mono">mark</td><td>speech</td><td class="table-mono">{"op":"mark","samples":21600,"say":5,"text":13}</td><td>the say's first <code>text</code> characters (Unicode scalar values) have sounded once the play's sample <code>samples</code> has; each past the last on both; not logged, kept for <code>spoken</code></td></tr>
+        <tr><td class="table-mono">mask</td><td>echo</td><td class="table-mono">{"on":true,"op":"mask","start":…}</td><td>from an on's <code>start</code> to its off's the ear is the machine hearing itself; on and off alternating from on, rising; <code>mask</code></td></tr>
+        <tr><td class="table-mono">partial</td><td>words</td><td class="table-mono">{"end":…,"op":"partial","start":…,"words":[…]}</td><td>a hypothesis for audio after the last final, superseding the last partial; not logged, sent to <code>partials</code> readers</td></tr>
+        <tr><td class="table-mono">ruled</td><td>echo</td><td class="table-mono">{"op":"ruled","to":…}</td><td>every sample before <code>to</code> is ruled on; rising; releases the frames held for it; not logged</td></tr>
+        <tr><td class="table-mono">talkers</td><td>talkers</td><td class="table-mono">{"end":…,"op":"talkers","start":…,"talkers":[{"id":"enrolled-1","score":0.82},{"id":2,"score":null}]}</td><td>a settled span, as above, the <code>score</code> always present; <code>talkers</code>, each talker's two fields alone</td></tr>
+        <tr><td class="table-mono">turn</td><td>turn</td><td class="table-mono">{"end":…,"op":"turn","start":…}</td><td>a turn from the voice that began it to the voice's end that closed it; turns never overlap and rise; <code>turn</code></td></tr>
+        <tr><td class="table-mono">voice</td><td>turn</td><td class="table-mono">{"on":true,"op":"voice","start":…}</td><td>speech starts (<code>on</code>) or stops at <code>start</code>, on and off alternating from on; <code>voice</code></td></tr>
+        <tr><td class="table-mono">words</td><td>words</td><td class="table-mono">{"end":…,"op":"words","start":…,"words":[{"end":…,"start":…,"text":"hello"}]}</td><td>final words for [<code>start</code>, <code>end</code>), never revised; finals never overlap and rise, each word inside its span, the words rising; <code>words</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -636,86 +623,86 @@
     <table data-table>
       <thead><tr><th>op</th><th>request</th><th>reply</th></tr></thead>
       <tbody>
-        <tr><td class="table-mono">end</td><td class="table-mono">{"op":"end"}</td><td>on a say's connection: <code class="code">{"ok":true}</code>; no more text, and what was given is spoken out</td></tr>
-        <tr><td class="table-mono">partials</td><td class="table-mono">{"op":"partials","track":"ear-desk"}</td><td><code class="code">{"ok":true}</code>, then each partial as its engine sends it, <code class="code">{"end":…,"engine":"transcribe","start":…,"track":"ear-desk","words":[…]}</code>, no replay, until the engine leaves (end of stream) or the client falls 1024 behind; <code class="code">absent</code> with no words engine on the track</td></tr>
-        <tr><td class="table-mono">say</td><td class="table-mono">{"op":"say","track":"mouth-desk"}</td><td><code class="code">{"ok":true,"say":5,"seq":50}</code>, then the connection is that say's: <code class="code">text</code>s and one <code class="code">end</code>, as a play's <code class="code">give</code>s; it ends in one line, the <code class="code">spoken</code> event's fields and <code class="code">seq</code>, then the end of stream</td></tr>
-        <tr><td class="table-mono">text</td><td class="table-mono">{"op":"text","text":"Hello there. "}</td><td>a say's: <code class="code">{"ok":true,"text":13}</code>, the characters given so far, passed to the speech engine as given; withheld while 8 pieces or more are queued for the engine and not yet written to it, so a client faster than its engine is paced by its replies</td></tr>
+        <tr><td class="table-mono">end</td><td class="table-mono">{"op":"end"}</td><td>on a say's connection: <code>{"ok":true}</code>; no more text, and what was given is spoken out</td></tr>
+        <tr><td class="table-mono">partials</td><td class="table-mono">{"op":"partials","track":"ear-desk"}</td><td><code>{"ok":true}</code>, then each partial as its engine sends it, <code>{"end":…,"engine":"transcribe","start":…,"track":"ear-desk","words":[…]}</code>, no replay, until the engine leaves (end of stream) or the client falls 1024 behind; <code>absent</code> with no words engine on the track</td></tr>
+        <tr><td class="table-mono">say</td><td class="table-mono">{"op":"say","track":"mouth-desk"}</td><td><code>{"ok":true,"say":5,"seq":50}</code>, then the connection is that say's: <code>text</code>s and one <code>end</code>, as a play's <code>give</code>s; it ends in one line, the <code>spoken</code> event's fields and <code>seq</code>, then the end of stream</td></tr>
+        <tr><td class="table-mono">text</td><td class="table-mono">{"op":"text","text":"Hello there. "}</td><td>a say's: <code>{"ok":true,"text":13}</code>, the characters given so far, passed to the speech engine as given; withheld while 8 pieces or more are queued for the engine and not yet written to it, so a client faster than its engine is paced by its replies</td></tr>
       </tbody>
     </table>
   </div>
   <ul class="stack">
-    <li><strong>A say.</strong> <code class="code">say</code> numbers it from 1 across every boot,
-      never reused, and holds its mouth from that moment: a <code class="code">play</code> or
-      <code class="code">say</code> for the mouth while one is open is <code class="code">busy</code>,
+    <li><strong>A say.</strong> <code>say</code> numbers it from 1 across every boot,
+      never reused, and holds its mouth from that moment: a <code>play</code> or
+      <code>say</code> for the mouth while one is open is <code>busy</code>,
       the say's own play alone admitted. No speech engine on the mouth, or no playing device
-      streaming it, is <code class="code">absent</code>; quiet on, <code class="code">quiet</code>. A
-      <code class="code">hush</code> of the mouth ends the say with its play, or alone when it has
-      none yet, the engine told <code class="code">{"hush":5}</code> at once, as is it whenever its
+      streaming it, is <code>absent</code>; quiet on, <code>quiet</code>. A
+      <code>hush</code> of the mouth ends the say with its play, or alone when it has
+      none yet, the engine told <code>{"hush":5}</code> at once, as is it whenever its
       say ends other than at its end; the hush's reply then carries
-      <code class="code">"say":5</code> beside the play's fields. A say's connection that ends before
-      <code class="code">end</code> hushes it (<code class="code">left</code>); after it, it speaks
-      out. A speech engine that leaves ends its open say <code class="code">engine</code>, its play
-      hushed: either play's <code class="code">played</code> says <code class="code">hush</code>,
+      <code>"say":5</code> beside the play's fields. A say's connection that ends before
+      <code>end</code> hushes it (<code>left</code>); after it, it speaks
+      out. A speech engine that leaves ends its open say <code>engine</code>, its play
+      hushed: either play's <code>played</code> says <code>hush</code>,
       its say the cause.</li>
-    <li><strong>What sounded.</strong> A say ends with its play's <code class="code">played</code>
-      (or, with no play, at once). <code class="code">spoken</code> is the say's whole text when the
-      play, given something, ended <code class="code">end</code> having played all of it; otherwise
-      the largest mark's <code class="code">text</code> whose <code class="code">samples</code> is at
+    <li><strong>What sounded.</strong> A say ends with its play's <code>played</code>
+      (or, with no play, at once). <code>spoken</code> is the say's whole text when the
+      play, given something, ended <code>end</code> having played all of it; otherwise
+      the largest mark's <code>text</code> whose <code>samples</code> is at
       most the play's
-      <code class="code">played</code>, 0 with no such mark or no play. A client reads which text sounded as the
-      first <code class="code">spoken</code> characters of <code class="code">text</code>, never by
+      <code>played</code>, 0 with no such mark or no play. A client reads which text sounded as the
+      first <code>spoken</code> characters of <code>text</code>, never by
       time.</li>
-    <li><strong>Reasons.</strong> A say's are its play's (<code class="code">end</code>,
-      <code class="code">hush</code>, <code class="code">left</code>, <code class="code">lost</code>,
-      <code class="code">mouth</code>, <code class="code">quiet</code>, <code class="code">stop</code>),
-      and <code class="code">engine</code>. A kill leaves a <code class="code">say</code> with no
-      <code class="code">spoken</code>; the next boot logs one <code class="code">lost</code>, its
-      <code class="code">spoken</code> 0, since marks are not logged.</li>
-    <li><strong>Health.</strong> <code class="code">"engines":{"ear-desk":{"turn":"endpoint","words":"transcribe"},"mouth-desk":{"speech":"read-aloud"}}</code>:
+    <li><strong>Reasons.</strong> A say's are its play's (<code>end</code>,
+      <code>hush</code>, <code>left</code>, <code>lost</code>,
+      <code>mouth</code>, <code>quiet</code>, <code>stop</code>),
+      and <code>engine</code>. A kill leaves a <code>say</code> with no
+      <code>spoken</code>; the next boot logs one <code>lost</code>, its
+      <code>spoken</code> 0, since marks are not logged.</li>
+    <li><strong>Health.</strong> <code>"engines":{"ear-desk":{"turn":"endpoint","words":"transcribe"},"mouth-desk":{"speech":"read-aloud"}}</code>:
       each track's connected engines by kind, their names; a kind not listed is not connected.
-      <code class="code">playing</code> lists a say's play as any.</li>
-    <li><strong>Retries.</strong> <code class="code">partials</code> is safe to retry;
-      <code class="code">say</code> as <code class="code">play</code>: a say opened on a connection that
-      ended is ended by it, so a retry meets at most <code class="code">busy</code>; a
-      <code class="code">text</code> dies with its connection. An engine's reports are not retried:
-      it reconnects and resumes from <code class="code">through</code>.</li>
+      <code>playing</code> lists a say's play as any.</li>
+    <li><strong>Retries.</strong> <code>partials</code> is safe to retry;
+      <code>say</code> as <code>play</code>: a say opened on a connection that
+      ended is ended by it, so a retry meets at most <code>busy</code>; a
+      <code>text</code> dies with its connection. An engine's reports are not retried:
+      it reconnects and resumes from <code>through</code>.</li>
     <li><strong>Who spoke a turn.</strong> No event carries a speaker but
-      <code class="code">talkers</code>: a client joins by time on a feed. For a
-      <code class="code">turn</code> [s, e) it keeps the <code class="code">talkers</code> events
+      <code>talkers</code>: a client joins by time on a feed. For a
+      <code>turn</code> [s, e) it keeps the <code>talkers</code> events
       overlapping it, before or after the turn's own, and over the turn's whole length sums each
       id's time, nobody's (spans with no talkers) and the unknown (time no span covers). A span
       counts as a label's only when the label carries a non-null score the client accepts; a label
       with a null score, or one the client does not accept, counts as unknown. The turn
       is known once a span ends at or past e. Its tail is unknown when an
-      <code class="code">engine</code> off for the talkers kind on the track is logged after the
+      <code>engine</code> off for the talkers kind on the track is logged after the
       turn's last span (before or after the turn's own event) with no span reaching e, or when no
       talkers engine is on at the turn's event and no span covers it; otherwise it is not yet
-      known. Integer ids are summed per connection, never across an <code class="code">engine</code>
-      on: a new connection's <code class="code">1</code> is another voice. What share decides a
+      known. Integer ids are summed per connection, never across an <code>engine</code>
+      on: a new connection's <code>1</code> is another voice. What share decides a
       turn, and what score it accepts, are the client's.</li>
     <li><strong>A talkers engine leaving.</strong> Its spans logged stand; the span it held open
       is never reported, so its reach stops at its last end and the next engine resumes from
-      <code class="code">through</code>, its integer ids counted afresh.</li>
+      <code>through</code>, its integer ids counted afresh.</li>
   </ul>
   <div class="table-wrap">
     <table data-table>
       <thead><tr><th>kind</th><th>fields</th><th>when</th></tr></thead>
       <tbody>
-        <tr><td class="table-mono">engine</td><td class="table-mono">name, on, stage, track</td><td>an engine connected (<code class="code">on</code>) or left, <code class="code">stage</code> its request's <code class="code">kind</code> (the event's own <code class="code">kind</code> is <code class="code">engine</code>); a turn engine leaving with its voice on has it logged off at the end of the last frame it was given, before this event, and a boot after a kill logs a voice left on off as it starts, so every voice on is followed by its off, live and in a replay</td></tr>
+        <tr><td class="table-mono">engine</td><td class="table-mono">name, on, stage, track</td><td>an engine connected (<code>on</code>) or left, <code>stage</code> its request's <code>kind</code> (the event's own <code>kind</code> is <code>engine</code>); a turn engine leaving with its voice on has it logged off at the end of the last frame it was given, before this event, and a boot after a kill logs a voice left on off as it starts, so every voice on is followed by its off, live and in a replay</td></tr>
         <tr><td class="table-mono">mask</td><td class="table-mono">engine, on, start, track</td><td>an echo engine's mask of its ear going on or off</td></tr>
-        <tr><td class="table-mono">play</td><td class="table-mono">[say,] play, rate, track</td><td>as above; <code class="code">say</code> when the play is a say's</td></tr>
-        <tr><td class="table-mono">say</td><td class="table-mono">say, track</td><td>a say opened on the mouth <code class="code">track</code></td></tr>
-        <tr><td class="table-mono">spoken</td><td class="table-mono">play, reason, say, spoken, text, track</td><td>the say is over: <code class="code">text</code> all it was given, <code class="code">spoken</code> how many of its characters sounded, <code class="code">play</code> its play or <code class="code">null</code>; a <code class="code">lost</code> one has no <code class="code">text</code></td></tr>
-        <tr><td class="table-mono">talkers</td><td class="table-mono">end, engine, start, talkers, track</td><td>a talkers engine's span, each talker <code class="code">{"id","score"}</code></td></tr>
+        <tr><td class="table-mono">play</td><td class="table-mono">[say,] play, rate, track</td><td>as above; <code>say</code> when the play is a say's</td></tr>
+        <tr><td class="table-mono">say</td><td class="table-mono">say, track</td><td>a say opened on the mouth <code>track</code></td></tr>
+        <tr><td class="table-mono">spoken</td><td class="table-mono">play, reason, say, spoken, text, track</td><td>the say is over: <code>text</code> all it was given, <code>spoken</code> how many of its characters sounded, <code>play</code> its play or <code>null</code>; a <code>lost</code> one has no <code>text</code></td></tr>
+        <tr><td class="table-mono">talkers</td><td class="table-mono">end, engine, start, talkers, track</td><td>a talkers engine's span, each talker <code>{"id","score"}</code></td></tr>
         <tr><td class="table-mono">turn</td><td class="table-mono">end, engine, start, track</td><td>a turn engine's turn</td></tr>
         <tr><td class="table-mono">voice</td><td class="table-mono">engine, on, start, track</td><td>a turn engine's speech start or stop</td></tr>
-        <tr><td class="table-mono">words</td><td class="table-mono">end, engine, start, track, words</td><td>a words engine's final words, each <code class="code">{"end","start","text"}</code></td></tr>
+        <tr><td class="table-mono">words</td><td class="table-mono">end, engine, start, track, words</td><td>a words engine's final words, each <code>{"end","start","text"}</code></td></tr>
       </tbody>
     </table>
   </div>
   <p class="docs-note">Engine results are events, kept in the log for good while the audio they name
     leaves with the window: a client reads past ones on a <a href="#feed">feed</a> from a position,
-    and may find the audio behind a <code class="code">words</code> event <code class="code">gone</code>
+    and may find the audio behind a <code>words</code> event <code>gone</code>
     or in the archive.</p>
   <p class="docs-note">Minimal engines, one per kind, lines as sent (→) and read (←), hello and its
     reply left out. A words engine reading live:</p>
@@ -738,7 +725,7 @@
 ← {"ok":true,"seq":23}
 → {"end":1764000001200000,"op":"turn","start":1764000000300000}
 ← {"ok":true,"seq":24}</pre>
-  <p class="docs-note">A talkers engine, one voice enrolled as <code class="code">enrolled-1</code>,
+  <p class="docs-note">A talkers engine, one voice enrolled as <code>enrolled-1</code>,
     reading the turn above; a second voice joins at 1.6 s, the two overlap, the first stops:</p>
   <pre class="tree">→ {"from":1764000000000000,"kind":"talkers","name":"diarize","op":"engine","track":"ear-desk"}
 ← {"ok":true,"seq":25,"through":null}
@@ -758,7 +745,7 @@
   <p class="docs-note">The last ends before it starts and is refused, logging nothing; the engine
     holds what it has until it reports it right. Its first span ends at the turn's start and its
     second at the turn's end, the cut the turn line asked for, so a client knows at seq 27 that the
-    engine labelled the whole turn <code class="code">enrolled-1</code>, unscored (diarize scores
+    engine labelled the whole turn <code>enrolled-1</code>, unscored (diarize scores
     no span under 2 s), so the turn counts as unknown.</p>
   <p class="docs-note">An echo engine masking a play as it sounds, the tail heard out:</p>
   <pre class="tree">→ {"kind":"echo","name":"tail","op":"engine","track":"ear-desk"}
@@ -774,9 +761,9 @@
 → {"on":false,"op":"mask","start":1764000005239000}
 ← {"ok":true,"seq":55}</pre>
   <p class="docs-note">A speech engine, its play on a second connection; the client's side is
-    <code class="code">say</code>, <code class="code">{"op":"text","text":"Hello there. "}</code>,
-    <code class="code">{"op":"text","text":"How are you?"}</code>, <code class="code">end</code>, then
-    <code class="code">{"play":6,"reason":"end","say":5,"seq":58,"spoken":25,"text":"Hello there. How are you?","track":"mouth-desk"}</code>:</p>
+    <code>say</code>, <code>{"op":"text","text":"Hello there. "}</code>,
+    <code>{"op":"text","text":"How are you?"}</code>, <code>end</code>, then
+    <code>{"play":6,"reason":"end","say":5,"seq":58,"spoken":25,"text":"Hello there. How are you?","track":"mouth-desk"}</code>:</p>
   <pre class="tree">→ {"kind":"speech","name":"read-aloud","op":"engine","track":"mouth-desk"}
 ← {"ok":true,"seq":18}
 ← {"say":5,"text":"Hello there. "}
@@ -791,8 +778,8 @@
   <ul class="stack">
     <li><strong>What an engine may rely on.</strong> The frames it is given are gapless but for
       holes and in order; a live ear frame it is given was already ruled on by the echo stage when
-      one was connected; a talkers or words engine's <code class="code">turn</code> lines follow
-      the frames they span; <code class="code">through</code> is exact; a report refused is not logged; the
+      one was connected; a talkers or words engine's <code>turn</code> lines follow
+      the frames they span; <code>through</code> is exact; a report refused is not logged; the
       codes and the fields above.</li>
     <li><strong>What is left unspecified, and may change in any release.</strong> When the daemon
       sends a frame relative to its placement, and how frames batch on the socket; how a held frame
@@ -813,27 +800,5 @@
 </nav>
 
 </main>
-<script>
-/* The theme contract of jgeschwendt/ui theme.js — same localStorage key, so a
-   theme chosen on the ui pages is the theme this one opens in. */
-const THEME_KEY = "ui-theme";
-function applyTheme(mode) {
-  const root = document.documentElement;
-  if (mode === "auto") {
-    root.removeAttribute("data-theme");
-    localStorage.removeItem(THEME_KEY);
-  } else {
-    root.dataset.theme = mode;
-    localStorage.setItem(THEME_KEY, mode);
-  }
-  for (const b of document.querySelectorAll("[data-theme-set]")) {
-    b.setAttribute("aria-pressed", String(b.dataset.themeSet === mode));
-  }
-}
-for (const b of document.querySelectorAll("[data-theme-set]")) {
-  b.addEventListener("click", () => applyTheme(b.dataset.themeSet));
-}
-applyTheme(localStorage.getItem(THEME_KEY) || "auto");
-</script>
 </body>
 </html>

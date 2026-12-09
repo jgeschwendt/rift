@@ -3729,7 +3729,7 @@ security import "$1/identity.p12" -k "$3" -P "$2" -T /usr/bin/codesign"#,
                 unload(mouth)?;
                 // the same plist loaded and the release not re-signed: a swap is one kickstart;
                 // else it is loaded afresh, since launchd refused a kickstart onto a changed
-                // signature (AGENTS.md, observed 2026-11-25)
+                // signature (docs/index.html#identity, observed 2026-11-25)
                 let before = serving().map(|health| health["pid"].clone());
                 up(label, &path, "serve.err", swap && !signed, &|health| {
                     Some(&health["pid"]) != before.as_ref()

@@ -1,5 +1,5 @@
 [budget]
-# AGENTS.md is the daemon's whole contract (commands, map, each verb), read in full.
+# AGENTS.md is the commands and the map, read in full; the contract is docs/.
 claude_root = 10000
 codex_cap = 40960
 
