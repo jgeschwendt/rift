@@ -29,8 +29,8 @@
           "resolved": "src/main.rs:1600",
           "text": "one instance, by an exclusive flock on run/serve.lock opened append, never create, so a second instance cannot even truncate the lock file",
           "verified": {
-            "digest": "7af71f9bb8ce3e81bd1c4e49a0dbafaa4a5cb5096bcace0ae4286a5a5176b282",
-            "sha": "7a567f0cf33a8fcac2bdf33959cc4ee6f0a7dcc5"
+            "digest": "b66fe4ada5a274d4841367df9dc40ae06f2a17db9dfe8f222c84174c1c8ab7af",
+            "sha": "8d2f37e51c294bcd315b33cd613de23ccddf98b7"
           }
         },
         {
@@ -41,8 +41,8 @@
           "resolved": "src/main.rs:1617",
           "text": "the socket lives in a run/ directory the daemon creates 0700 and checks is this user's and closed to group and other, else it refuses and removes the socket",
           "verified": {
-            "digest": "7af71f9bb8ce3e81bd1c4e49a0dbafaa4a5cb5096bcace0ae4286a5a5176b282",
-            "sha": "7a567f0cf33a8fcac2bdf33959cc4ee6f0a7dcc5"
+            "digest": "b66fe4ada5a274d4841367df9dc40ae06f2a17db9dfe8f222c84174c1c8ab7af",
+            "sha": "8d2f37e51c294bcd315b33cd613de23ccddf98b7"
           }
         },
         {
@@ -53,8 +53,8 @@
           "resolved": "src/main.rs:1586",
           "text": "the daemon arms SIGHUP, SIGINT and SIGTERM before anything else in its boot, so a stop during the boot waits for the drain and never kills",
           "verified": {
-            "digest": "7af71f9bb8ce3e81bd1c4e49a0dbafaa4a5cb5096bcace0ae4286a5a5176b282",
-            "sha": "7a567f0cf33a8fcac2bdf33959cc4ee6f0a7dcc5"
+            "digest": "b66fe4ada5a274d4841367df9dc40ae06f2a17db9dfe8f222c84174c1c8ab7af",
+            "sha": "8d2f37e51c294bcd315b33cd613de23ccddf98b7"
           }
         }
       ],
@@ -77,7 +77,8 @@
       },
       "id": "/",
       "kind": "system",
-      "purpose": "rift — a launchd-owned daemon serving one append-only event log and an audio stream over a unix socket"
+      "purpose": "rift — a launchd-owned daemon serving one append-only event log and an audio stream over a unix socket",
+      "source": "AGENTS.md"
     },
     "docs": {
       "budget": null,
@@ -94,7 +95,8 @@
       },
       "id": "docs",
       "kind": "container",
-      "purpose": "the design (`index.html`, GitHub Pages) and the wire contract (`protocol.html`)"
+      "purpose": "the design (`index.html`, GitHub Pages) and the wire contract (`protocol.html`)",
+      "source": "docs/AGENTS.md"
     },
     "src": {
       "budget": null,
@@ -111,7 +113,8 @@
       },
       "id": "src",
       "kind": "container",
-      "purpose": "the binary — `main.rs` (serve, the clients, setup, upgrade), the microphone and mouth devices, and the reference tail engine"
+      "purpose": "the binary — `main.rs` (serve, the clients, setup, upgrade), the microphone and mouth devices, and the reference tail engine",
+      "source": "src/AGENTS.md"
     },
     "tests": {
       "budget": null,
@@ -128,8 +131,9 @@
       },
       "id": "tests",
       "kind": "container",
-      "purpose": "the end-to-end suite — the built binary over temp roots, stub launchctl and friends, fake mics and speakers"
+      "purpose": "the end-to-end suite — the built binary over temp roots, stub launchctl and friends, fake mics and speakers",
+      "source": "tests/AGENTS.md"
     }
   },
-  "version": 2
+  "version": 3
 }
