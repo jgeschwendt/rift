@@ -7,6 +7,7 @@ use coreaudio as _;
 #[cfg(target_os = "macos")]
 use cpal as _;
 use hotswap as _;
+use rustix as _;
 use signal_hook as _;
 
 #[cfg(test)]
@@ -4047,7 +4048,9 @@ mod tests {
     #[test]
     fn says() -> Outcome {
         let root = temp("says")?;
-        let (mut daemon, _) = serve(&root, &[("RIFT_DRAIN_MS", "400")])?;
+        // one unwritten piece withholds a reply: a piece is counted until its writer has written
+        // it, under the lock its reply is weighed under, so every reply waits, whatever the pace
+        let (mut daemon, _) = serve(&root, &[("RIFT_DRAIN_MS", "400"), ("RIFT_UNREAD", "1")])?;
         let opening = r#"{"op":"say","track":"mouth-desk"}"#;
         let speech = r#"{"kind":"speech","name":"read-aloud","op":"engine","track":"mouth-desk"}"#;
         let mouthed = r#"{"kind":"mouth","name":"desk","op":"device","plays":true}"#;
@@ -4297,8 +4300,8 @@ mod tests {
         drop(next(&mut engine)?);
         drop(next(&mut engine)?);
         // say 12, 20 pieces each longer than a socket holds, given as fast as the client can:
-        // its replies come no more than 8 ahead of the pieces its engine has read, so the
-        // engine's queue never fills, whatever the client's pace
+        // its replies come no further ahead of the pieces its engine has read than
+        // `$RIFT_UNREAD`, so the engine's queue never fills, whatever the client's pace
         client = greet(&root)?;
         drop(say(&mut client, opening)?);
         let (mut pushing, mut replies) = (
@@ -4314,9 +4317,8 @@ mod tests {
                 let _seen = counting.fetch_add(1, Ordering::SeqCst);
             }
         });
-        // nothing read yet: the eighth reply waits on its engine
-        until(|| Ok(counted.load(Ordering::SeqCst) >= 7))?;
-        let mut ahead = Vec::new();
+        // nothing read yet: no piece can be written whole, so no reply has come
+        let mut ahead = vec![counted.load(Ordering::SeqCst) == 0];
         for read in 1..=20usize {
             same(
                 &line(&mut engine)?["text"]
@@ -4326,9 +4328,9 @@ mod tests {
                     .to_string(),
                 "32000",
             )?;
-            ahead.push(counted.load(Ordering::SeqCst) <= read + 8);
+            ahead.push(counted.load(Ordering::SeqCst) <= read + 1);
         }
-        same(&format!("{ahead:?}"), &format!("{:?}", vec![true; 20]))?;
+        same(&format!("{ahead:?}"), &format!("{:?}", vec![true; 21]))?;
         drop(pushed.join().map_err(|_panic| "the giver panicked")?);
         until(|| Ok(counted.load(Ordering::SeqCst) == 20))?;
         send(&mut client, r#"{"op":"end"}"#)?;

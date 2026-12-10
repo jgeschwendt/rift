@@ -13,6 +13,9 @@ version = "0.1.0"
 [dependencies]
 # `setup` and `upgrade`: packslip installs, hotswap keeps the versions and swaps (gigantic.dev/hotswap/).
 hotswap = { git = "https://github.com/jgeschwendt/hotswap", rev = "9cb1b86342ec276c3d5b0bba8df1a2c4d4cd906e" }
+# A connection's reads poll its socket and the pipe its cut writes into (`Waking`), and the pipe's
+# write end is nonblocking: std has neither and `unsafe_code` is forbidden. The engines' pin.
+rustix = { version = "=1.1.6", features = ["event"] }
 serde_json = "1"
 # SIGTERM, SIGINT, SIGHUP into a thread: std has no signal handling and `unsafe_code` is forbidden.
 signal-hook = "0.4"

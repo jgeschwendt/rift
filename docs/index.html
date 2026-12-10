@@ -80,6 +80,12 @@
       speaking NDJSON: a hello with a protocol number, then <code>health</code>,
       <code>quiet</code>, <code>feed</code>, <code>shutdown</code>
       and the stream's ops; errors are typed codes (<a href="protocol.html">the protocol</a>).</li>
+    <li><strong>A cut wakes its reader.</strong> Each connection's reads wait on its socket and a
+      pipe of its own together (<code>Waking</code>), and each cut of it (<code>Cut</code>: a
+      giver's or a say's client's read side, a slow feed, an echo engine behind, a mouth past
+      <code>PATIENCE</code>, a writer done, the drain's) shuts the socket, then writes a byte into
+      the pipe: on macOS a read already blocked on a unix socket can sleep through a shutdown of
+      it from its own side, though the end is there for the next read. No timeout.</li>
     <li><strong>The event log.</strong> <code>events.ndjson</code>, the durable state
       beside the audio: each event appended whole before any client hears of it. A restart re-derives
       everything from it, a torn last line cut off.</li>
@@ -861,8 +867,9 @@
       from the archive set as it is read), applying <code>Track.spans</code> (the logged masks,
       each open from its on to its off, and turns, derived at boot, cut by the sweep) as live
       does, so the join is the lock's. A say's text is counted in its speech engine's
-      <code>unread</code> until its writer has written it, the reply withheld at
-      <code>UNREAD</code>. <code>latest</code>, derived from the log, is each track's floor per
+      <code>unread</code> until its writer has written it, counted down under the lock so a piece
+      is still counted as its own reply is weighed, the reply withheld at
+      <code>Live.unread</code> (<code>$RIFT_UNREAD</code>). <code>latest</code>, derived from the log, is each track's floor per
       report kind and the reply's <code>through</code>; <code>listed</code> checks a report's
       words or talkers (at most <code>TALKERS</code>, 16); a talkers span is logged and kept
       nowhere else. A say (<code>Live.says</code>) holds its mouth; <code>conclude</code> ends the
@@ -1157,6 +1164,7 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
         <tr><td class="table-mono">RIFT_SIGN_MS</td><td>how long <code>setup</code> lets each <code>launchctl</code>, <code>scutil</code>, <code>security</code>, <code>openssl</code> and <code>codesign</code> call run before killing it and failing, naming the call, default 30000</td></tr>
         <tr><td class="table-mono">RIFT_SPEAKER</td><td>the suite's fake outputs in place of the system's: a directory, its format in <code>src/mouth.rs</code> (<a href="#mouth">the mouth</a>)</td></tr>
         <tr><td class="table-mono">RIFT_STALL_MS</td><td>how long a play's mouth may report nothing while it owes progress before the daemon ends the play <code>mouth</code> (<a href="protocol.html#plays">a stall</a>), checked every second, default 15000</td></tr>
+        <tr><td class="table-mono">RIFT_UNREAD</td><td>how many of a say's pieces of text may wait unwritten to its speech engine before the daemon withholds the client's next <code>text</code> reply (<a href="protocol.html#engines">engines</a>), default 8</td></tr>
         <tr><td class="table-mono">RIFT_ZERO_MS</td><td>how long a microphone may give only exact zeros after its open before <code>--mic</code> closes it as a failed open, naming the grant, default 2000</td></tr>
       </tbody>
     </table>

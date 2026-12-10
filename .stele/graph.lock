@@ -3,17 +3,17 @@
   "landmarks": {
     "one-instance-by-lock": {
       "file": "src/main.rs",
-      "line": 1600,
+      "line": 1636,
       "node": "src"
     },
     "socket-in-0700": {
       "file": "src/main.rs",
-      "line": 1617,
+      "line": 1653,
       "node": "src"
     },
     "stop-signals-first": {
       "file": "src/main.rs",
-      "line": 1586,
+      "line": 1622,
       "node": "src"
     }
   },
@@ -26,11 +26,11 @@
           "enforced_by": null,
           "id": "one-instance-by-lock",
           "kind": "invariant",
-          "resolved": "src/main.rs:1600",
+          "resolved": "src/main.rs:1636",
           "text": "one instance, by an exclusive flock on run/serve.lock opened append, never create, so a second instance cannot even truncate the lock file",
           "verified": {
-            "digest": "b66fe4ada5a274d4841367df9dc40ae06f2a17db9dfe8f222c84174c1c8ab7af",
-            "sha": "718f6a3b75fa623759a660ae849b9756e957224d"
+            "digest": "ea4979b692b3a41e261e6b7fa3acedd6c80874bc51a1f91b61af7248a11057c6",
+            "sha": "9b928996dc031839f2a8773cadbce5d8d93b8567"
           }
         },
         {
@@ -38,11 +38,11 @@
           "enforced_by": null,
           "id": "socket-in-0700",
           "kind": "invariant",
-          "resolved": "src/main.rs:1617",
+          "resolved": "src/main.rs:1653",
           "text": "the socket lives in a run/ directory the daemon creates 0700 and checks is this user's and closed to group and other, else it refuses and removes the socket",
           "verified": {
-            "digest": "b66fe4ada5a274d4841367df9dc40ae06f2a17db9dfe8f222c84174c1c8ab7af",
-            "sha": "718f6a3b75fa623759a660ae849b9756e957224d"
+            "digest": "ea4979b692b3a41e261e6b7fa3acedd6c80874bc51a1f91b61af7248a11057c6",
+            "sha": "9b928996dc031839f2a8773cadbce5d8d93b8567"
           }
         },
         {
@@ -50,11 +50,11 @@
           "enforced_by": null,
           "id": "stop-signals-first",
           "kind": "invariant",
-          "resolved": "src/main.rs:1586",
+          "resolved": "src/main.rs:1622",
           "text": "the daemon arms SIGHUP, SIGINT and SIGTERM before anything else in its boot, so a stop during the boot waits for the drain and never kills",
           "verified": {
-            "digest": "b66fe4ada5a274d4841367df9dc40ae06f2a17db9dfe8f222c84174c1c8ab7af",
-            "sha": "718f6a3b75fa623759a660ae849b9756e957224d"
+            "digest": "ea4979b692b3a41e261e6b7fa3acedd6c80874bc51a1f91b61af7248a11057c6",
+            "sha": "9b928996dc031839f2a8773cadbce5d8d93b8567"
           }
         }
       ],
