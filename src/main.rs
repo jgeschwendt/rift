@@ -16,6 +16,8 @@ mod mouth;
 mod speaker;
 mod tail;
 
+use rustix::event::{PollFd, PollFlags, poll};
+use rustix::io::ioctl_fionbio;
 use serde_json::{Map, Value, json};
 use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
 use signal_hook::iterator::Signals;
@@ -25,7 +27,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::env;
 use std::fmt::Write as _;
 use std::fs::{self, DirBuilder, OpenOptions, Permissions, TryLockError};
-use std::io::{self, BufRead as _, BufReader, Read as _, Write as _};
+use std::io::{self, BufRead as _, BufReader, PipeReader, PipeWriter, Read as _, Write as _};
 use std::iter;
 use std::net::Shutdown;
 use std::os::unix::fs::{
@@ -76,10 +78,6 @@ const STOPPING: &str = "stopping";
 /// refused (docs/protocol.html#engines).
 const TALKERS: usize = 16;
 
-/// A say's `text` reply is withheld while its speech engine has this many pieces of text not yet
-/// written to it (docs/protocol.html#engines).
-const UNREAD: usize = 8;
-
 /// Woken at every change to a play: a withheld give, a hush and the drain wait on it with `live`.
 static SLACK: Condvar = Condvar::new();
 
@@ -89,6 +87,18 @@ const VERSION: &str = concat!(env!("RIFT_RELEASE"), "-", env!("RIFT_BUILD"));
 
 /// Why the daemon stops (`signal TERM`, `shutdown request`), set once before `accept` is woken.
 static STOP: OnceLock<String> = OnceLock::new();
+
+/// A connection's socket, cut from any thread, and the pipe its reader waits on beside it
+/// (`Waking`): on macOS a read(2) already blocked on a unix socket can sleep through a
+/// shutdown(2) of it from its own side, though the end is there for the next read (observed
+/// 2026-12-09 · a giver whose empty play another connection hushed, 2 of 4.8 million under load;
+/// the engines' `link` met it first).
+struct Cut {
+    /// The socket.
+    sock: UnixStream,
+    /// The pipe's write end, nonblocking: one byte wakes every read from then on.
+    wake: PipeWriter,
+}
 
 /// An engine: a client doing one kind of work on one track (docs/protocol.html#engines).
 struct Engine {
@@ -163,7 +173,7 @@ struct Live {
     /// This boot's number, derived from the log.
     boot: u64,
     /// Every open connection by key, for the drain's forced close and a slow feed's drop.
-    conns: BTreeMap<u64, UnixStream>,
+    conns: BTreeMap<u64, Arc<Cut>>,
     /// Whether the ears are open: whether devices' frames are taken.
     ears: bool,
     /// Each mouth's last play to end, by its track: its last line, its giver's and its hush's
@@ -213,6 +223,9 @@ struct Live {
     sweeps: Sender<(Value, Vec<Value>)>,
     /// Every track of this boot, and every one with masks or turns in the window, by name.
     tracks: BTreeMap<String, Track>,
+    /// A say's `text` reply is withheld while its speech engine has this many pieces of text not
+    /// yet written to it (docs/protocol.html#engines).
+    unread: usize,
     /// The window in seconds: a closed segment that ended longer ago leaves `audio/`.
     window: u64,
 }
@@ -284,6 +297,24 @@ struct Track {
     spans: BTreeMap<String, Vec<(u64, u64)>>,
 }
 
+/// A connection's read side: each read waits on its socket and its cut's pipe together, then
+/// reads the socket, so a cut wakes a read already waiting (`Cut`).
+struct Waking {
+    /// The socket.
+    sock: UnixStream,
+    /// The pipe's read end, never drained.
+    wake: PipeReader,
+}
+
+impl Cut {
+    /// Shuts `how` of the socket, then wakes its reader, one already waiting included.
+    fn shutdown(&self, how: Shutdown) {
+        drop(self.sock.shutdown(how));
+        // nonblocking: a pipe filled by earlier cuts already wakes every read
+        drop((&self.wake).write(&[0]));
+    }
+}
+
 impl Live {
     /// Closes the open segment of `only`, else of every track, each with its event, then sweeps.
     /// A segment whose event fails to log stays open, as does every one after it.
@@ -339,11 +370,9 @@ impl Live {
                 drop(fields.insert("seq".to_owned(), self.seq.into()));
             }
             drop(self.said.insert(track.clone(), last));
-            drop(
-                self.conns
-                    .get(&say.client)
-                    .map(|conn| conn.shutdown(Shutdown::Read)),
-            );
+            if let Some(conn) = self.conns.get(&say.client) {
+                conn.shutdown(Shutdown::Read);
+            }
             if why != "end" && say.hushed.is_none() {
                 let line = json!({"hush": say.num});
                 self.fan(&format!("{track} say"), &format!("{line}\n"));
@@ -373,8 +402,8 @@ impl Live {
         let conns = &self.conns;
         self.feeds.retain(|feed| {
             let kept = feed.2 != topic || feed.0.try_send(line.to_owned()).is_ok();
-            if !kept {
-                drop(conns.get(&feed.1).map(|conn| conn.shutdown(Shutdown::Both)));
+            if let Some(conn) = conns.get(&feed.1).filter(|_| !kept) {
+                conn.shutdown(Shutdown::Both);
             }
             kept
         });
@@ -398,11 +427,9 @@ impl Live {
         }
         drop(self.ended.insert(track.to_owned(), last));
         drop(self.close(Some(track)));
-        drop(
-            self.conns
-                .get(&play.giver)
-                .map(|conn| conn.shutdown(Shutdown::Read)),
-        );
+        if let Some(conn) = self.conns.get(&play.giver) {
+            conn.shutdown(Shutdown::Read);
+        }
         self.fan(
             "runs",
             &format!("{}\n", json!({"played": num, "track": track})),
@@ -458,12 +485,8 @@ impl Live {
         let behind = held.pending.len() > BEHIND;
         if let Some(echo) = self.engines.get_mut(&(track.to_owned(), "echo".to_owned())) {
             echo.given = at.saturating_add(20_000);
-            if behind {
-                drop(
-                    self.conns
-                        .get(&echo.key)
-                        .map(|conn| conn.shutdown(Shutdown::Both)),
-                );
+            if let Some(conn) = self.conns.get(&echo.key).filter(|_| behind) {
+                conn.shutdown(Shutdown::Both);
             }
         }
         self.release(track);
@@ -930,6 +953,21 @@ impl Play {
     }
 }
 
+#[expect(
+    clippy::missing_trait_methods,
+    reason = "every default reads through `read`, which waits on both"
+)]
+impl io::Read for Waking {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let mut either = [
+            PollFd::new(&self.sock, PollFlags::IN),
+            PollFd::new(&self.wake, PollFlags::IN),
+        ];
+        poll(&mut either, None).map(drop)?;
+        self.sock.read(buf)
+    }
+}
+
 /// Appends `bytes` to `path`, created when absent, in one write: a failed one is cut back to the
 /// length before it.
 fn append(path: &Path, bytes: &[u8]) -> io::Result<()> {
@@ -1000,11 +1038,9 @@ fn quell<'guard>(
         let left = patience.saturating_sub(begun.elapsed());
         if left.is_zero() {
             let mouth = guard.tracks.get(track).and_then(|held| held.conn);
-            drop(
-                mouth
-                    .and_then(|key| guard.conns.get(&key))
-                    .map(|conn| conn.shutdown(Shutdown::Both)),
-            );
+            if let Some(conn) = mouth.and_then(|key| guard.conns.get(&key)) {
+                conn.shutdown(Shutdown::Both);
+            }
             guard.finish(track, if reason == "stop" { reason } else { "mouth" });
         }
         guard = SLACK
@@ -1773,6 +1809,7 @@ fn main() -> ExitCode {
                             tracks
                         },
                     ),
+                    unread: setting("RIFT_UNREAD", 8),
                     window: kept.map_or(600, |keep| keep["window"].as_u64().unwrap_or_default()),
                 })));
                 // the sweep's thread, off the lock: into the archive, its event appended to the
@@ -1944,12 +1981,21 @@ fn main() -> ExitCode {
                     reason = "a connection is one read loop over one match of its requests: split, each arm would be a function called once"
                 )]
                 let connection = move || -> io::Result<()> {
-                    let (read, listed) = (stream.try_clone()?, stream.try_clone()?);
+                    let (pipe, waker) = io::pipe()?;
+                    ioctl_fionbio(&waker, true)?;
+                    let cut = Arc::new(Cut {
+                        sock: stream.try_clone()?,
+                        wake: waker,
+                    });
+                    let read = Waking {
+                        sock: stream.try_clone()?,
+                        wake: pipe,
+                    };
                     let key = {
                         let mut guard = lock(live);
                         guard.keys = guard.keys.saturating_add(1);
                         let key = guard.keys;
-                        drop(guard.conns.insert(key, listed));
+                        drop(guard.conns.insert(key, Arc::clone(&cut)));
                         key
                     };
                     let (mut reader, mut writer, mut greeted) =
@@ -2475,7 +2521,7 @@ fn main() -> ExitCode {
                                     )
                                 };
                                 // a piece of text counted until its engine's writer has written
-                                // it, its reply withheld while `UNREAD` are
+                                // it, its reply withheld while `$RIFT_UNREAD` are
                                 let speech = (mouth.clone(), "speech".to_owned());
                                 let unread = (guard.engines.get(&speech))
                                     .map(|engine| Arc::clone(&engine.unread))
@@ -2484,10 +2530,9 @@ fn main() -> ExitCode {
                                         let _queued = held.fetch_add(1, Ordering::Relaxed);
                                     });
                                 guard.fan(&format!("{mouth} say"), &format!("{told}\n"));
-                                while unread
-                                    .as_ref()
-                                    .is_some_and(|held| held.load(Ordering::Relaxed) >= UNREAD)
-                                    && guard.says.get(&mouth).is_some_and(|say| say.num == num)
+                                while unread.as_ref().is_some_and(|held| {
+                                    held.load(Ordering::Relaxed) >= guard.unread
+                                }) && guard.says.get(&mouth).is_some_and(|say| say.num == num)
                                     && guard.engines.contains_key(&speech)
                                 {
                                     guard =
@@ -2943,6 +2988,7 @@ fn main() -> ExitCode {
                                 })
                             })),
                             Next::Engine(joining) => drop(writer.try_clone().map(|mut out| {
+                                let cutting = Arc::clone(&cut);
                                 thread::spawn(move || {
                                     let Joining {
                                         mut cursor,
@@ -3003,17 +3049,20 @@ fn main() -> ExitCode {
                                         drop(sender);
                                         for line in incoming {
                                             out.write_all(line.as_bytes())?;
-                                            // a say's text written: its withheld reply may go
+                                            // a say's text written: its withheld reply may go.
+                                            // Counted down under the lock, so a piece is still
+                                            // counted when its own reply is weighed
                                             if line.starts_with(r#"{"say":"#) {
+                                                let held = lock(live);
                                                 let _left = unread.fetch_sub(1, Ordering::Relaxed);
-                                                drop(lock(live));
+                                                drop(held);
                                                 SLACK.notify_all();
                                             }
                                         }
                                         Ok(())
                                     };
                                     drop(writing());
-                                    drop(out.shutdown(Shutdown::Both));
+                                    cutting.shutdown(Shutdown::Both);
                                 })
                             })),
                             Next::Feed(backlog, incoming) => {
@@ -3072,7 +3121,7 @@ fn main() -> ExitCode {
                             drop(writer.write_all(format!("{line}\n").as_bytes()));
                         }
                     }
-                    drop(writer.shutdown(Shutdown::Both));
+                    cut.shutdown(Shutdown::Both);
                     let mut guard = lock(live);
                     drop(guard.conns.remove(&key));
                     guard.feeds.retain(|feed| feed.1 != key);
@@ -3119,7 +3168,7 @@ fn main() -> ExitCode {
                 thread::sleep(Duration::from_millis(10));
             }
             for conn in lock(live).conns.values() {
-                drop(conn.shutdown(Shutdown::Both));
+                conn.shutdown(Shutdown::Both);
             }
             if fs::read_to_string(&pid).is_ok_and(|text| text == id().to_string()) {
                 drop(fs::remove_file(&pid));
