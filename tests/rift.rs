@@ -3801,15 +3801,19 @@ mod tests {
         // the play sounds, so what the tail decides rests on values alone
         let (mut ear, hi) = device(&root, r#"{"kind":"ear","name":"desk","op":"device"}"#, 0)?;
         let (base, mut sent) = (hi["ping"].as_u64().unwrap_or_default() - 1_000_000, 0u64);
-        let hear_to =
-            |into: &mut BufReader<UnixStream>, from: u64, count: &mut u64, to: u64| -> Outcome {
-                until(|| Ok(now_us() > to))?;
-                let upto = (to - from).checked_div(20_000).unwrap_or_default();
-                drop(placed(into, from, *count..upto)?);
-                *count = (*count).max(upto);
-                Ok(())
-            };
-        hear_to(&mut ear, base, &mut sent, now_us())?;
+        let hear_to = |into: &mut BufReader<UnixStream>,
+                       from: u64,
+                       count: &mut u64,
+                       to: u64|
+         -> Result<u64, Box<dyn Error>> {
+            until(|| Ok(now_us() > to))?;
+            let upto = (to - from).checked_div(20_000).unwrap_or_default();
+            let at = placed(into, from, *count..upto)?;
+            *count = (*count).max(upto);
+            // where the frames heard end on the daemon's clock
+            Ok(at.last().copied().unwrap_or_default() + 20_000)
+        };
+        let heard = hear_to(&mut ear, base, &mut sent, now_us())?;
         let mut words = greet(&root)?;
         drop(say(
             &mut words,
@@ -3818,7 +3822,9 @@ mod tests {
         let (_, last) = joined(giver(&root, "mouth-desk", 16_000, tone(16_000, 0.3)))?;
         same(&last["reason"].to_string(), r#""end""#)?;
         // one mask, on at the first run's start, off at the last's end plus the tail once the
-        // ear is heard past it
+        // ear is heard past it; on no further than 1 s past the frames heard as the run is told
+        // (docs/protocol.html#engines), where a busy machine starts the play later than that
+        // (observed 2026-12-09 · 1.36 s, once in the gate)
         let (mut first, mut stop) = (u64::MAX, 0u64);
         for run in events(&root)?
             .iter()
@@ -3833,7 +3839,7 @@ mod tests {
                         .unwrap_or_default(),
             );
         }
-        hear_to(&mut ear, base, &mut sent, stop + 400_000)?;
+        let _: u64 = hear_to(&mut ear, base, &mut sent, stop + 400_000)?;
         until(|| Ok(kinds(&root, "mask", usize::MAX)?.lines().count() == 2))?;
         same(
             &json!(
@@ -3844,7 +3850,7 @@ mod tests {
                     .collect::<Vec<_>>()
             )
             .to_string(),
-            &json!([first, stop + 100_000]).to_string(),
+            &json!([first.min(heard + 1_000_000), stop + 100_000]).to_string(),
         )?;
         // a play open and given nothing: the ear ruled on still, its frames passed on
         let mut idle = greet(&root)?;
@@ -3853,7 +3859,7 @@ mod tests {
             r#"{"op":"play","rate":16000,"track":"mouth-desk"}"#,
         )?);
         let opened = now_us();
-        hear_to(&mut ear, base, &mut sent, opened + 500_000)?;
+        let _: u64 = hear_to(&mut ear, base, &mut sent, opened + 500_000)?;
         while line(&mut words)?["t"]
             .as_u64()
             .is_none_or(|at| at <= opened)
@@ -3873,7 +3879,7 @@ mod tests {
             other_hi["ping"].as_u64().unwrap_or_default() - 1_000_000,
             0u64,
         );
-        hear_to(&mut other, other_base, &mut other_sent, now_us())?;
+        let _: u64 = hear_to(&mut other, other_base, &mut other_sent, now_us())?;
         let mut listening = greet(&root)?;
         drop(say(
             &mut listening,
@@ -3909,7 +3915,7 @@ mod tests {
             })
             .max()
             .unwrap_or_default();
-        hear_to(&mut other, other_base, &mut other_sent, finish + 400_000)?;
+        let _: u64 = hear_to(&mut other, other_base, &mut other_sent, finish + 400_000)?;
         let masks = || -> io::Result<Vec<u64>> {
             Ok(events(&root)
                 .map_err(|cause| io::Error::other(cause.to_string()))?
@@ -6490,7 +6496,9 @@ esac
         // the samples it took of the play, by their level: silence before it, and wherever a
         // starved mouth ran dry, is none of them
         let leveled = window.iter().filter(|&&sample| sample != 0).count();
-        // the positions the mouth read, stepped as it steps them
+        // the positions the mouth read, stepped as it steps them; none when a busy mouth had
+        // converted nothing yet as the output took its 100 ms, so it took only silence and
+        // `played` is 0 (observed 2026-12-09 · 8 of 30 beside 12 busy loops)
         #[expect(
             clippy::as_conversions,
             clippy::cast_possible_truncation,
@@ -6498,9 +6506,8 @@ esac
             clippy::cast_sign_loss,
             reason = "the interpolator's positions, as the mouth steps them"
         )]
-        let reached = ((leveled.saturating_sub(1) as f64 * 16_000.0f64 / 44_100.0f64).floor()
-            as u64)
-            .saturating_add(1);
+        let reached = (((leveled as f64 - 1.0f64) * 16_000.0f64 / 44_100.0f64).floor() as u64)
+            .saturating_add(u64::from(leveled > 0));
         same(
             &format!(
                 "{} {} {} {}",
