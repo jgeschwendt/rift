@@ -10,14 +10,16 @@ words engines to choose from, `transcribe` and `scribe` (macOS only), and `diari
 | diarize | WeSpeaker ResNet34-LM (`wespeaker_v2`, via pyannote), and pyannote segmentation 3.0, which FluidAudio's embedder loads beside it, Core ML | CC-BY-4.0, attribution required (WeSpeaker, pyannote, Fluid Inference; modified Core ML conversions); the segmentation MIT | `FluidInference/speaker-diarization-coreml` at `7eab74f3463c736418d0eb10296261ae581146c9`, those two `.mlmodelc` alone, under `models/diarize/speaker-diarization/` |
 | endpoint | Silero VAD v6.2 | MIT | Hugging Face `Tinysoft/silero-vad-6.2` at `3034960e5d3beb943b860ec0ea1a857bdae4ae96` |
 | endpoint | Smart Turn v3.2, CPU | BSD-2-Clause | `pipecat-ai/smart-turn-v3` at `f766f81d3cfdf7737ac64aad813d91bbfd56bf93` |
-| read-aloud | Pocket TTS, without voice cloning | CC-BY-4.0, Kyutai | `kyutai/pocket-tts-without-voice-cloning` at `00eac05ed3d16bdc3f6b5d598874019c34a89214` |
+| read-aloud | Phonon 31M, English (`--tts phonon`); never the 40M models, CC BY-NC | Apache-2.0, Gradium | `gradium/phonon-31m-en` at `92741c5b07d085ff840e26fea8ce43110b87852f`, its f32 weights, config, tokenizer and default voice |
+| read-aloud | Phonon's voice catalog, 37 English voices among its 154 | Apache-2.0, Gradium | `gradium/phonon-voices` at `a0637bef1714e5a42545a52932fedd71ed9ed522` |
+| read-aloud | Pocket TTS, without voice cloning (the default, `--tts pocket`) | CC-BY-4.0, Kyutai | `kyutai/pocket-tts-without-voice-cloning` at `00eac05ed3d16bdc3f6b5d598874019c34a89214`, alba's embedding alone; ptts reads it with `read-aloud/src/pocket.json`, the config ptts 0.8.4's tests load it with |
 | scribe | Parakeet Ultra (moondream's post-training of NVIDIA Parakeet TDT 0.6B v3), Core ML | CC-BY-4.0, attribution required | `FluidInference/parakeet-ultra-coreml` at `95eaa59a39d4394f047a4dc5cce480388a60d1b6`, under the install's `models/parakeet/` |
 | scribe | Parakeet CTC 110M (from NVIDIA `parakeet-tdt_ctc-110m`), Core ML, the vocabulary rescorer | CC-BY-4.0, attribution required | `FluidInference/parakeet-ctc-110m-coreml` at `accdafd8cf8a2ff1cabe3c11e54416b405d409aa`, beside it |
 | transcribe | Moonshine v2 Medium Streaming, English | MIT | moonshine-voice 0.1.5's own manifest (sizes, CRC32C), under the install's `models/` |
 
 Libraries: onnxruntime 1.28.0 via `ort` (MIT; `ort-sys` fetches it at build time from its pinned
-list, SHA-256 checked, linked statically), `ptts`, `xn`, `rustfft` (MIT/Apache-2.0), `tokenizers`
-(Apache-2.0), `moonshine-voice` (MIT), numpy (BSD-3-Clause), FluidAudio 0.18.4 (Apache-2.0,
+list, SHA-256 checked, linked statically), `ptts` 0.8.4 and `xn` 0.2.15 (on macOS with Apple's
+Accelerate), `rustfft` (MIT/Apache-2.0), `tokenizers` (Apache-2.0), `moonshine-voice` (MIT), numpy (BSD-3-Clause), FluidAudio 0.18.4 (Apache-2.0,
 `e0c6103`, `scribe/Package.resolved` and `diarize/Package.resolved`, scribe built with no traits:
 ASR alone; diarize with `Diarizer` alone). No engine fetches anything as it runs: `transcribe`,
 `scribe` and `diarize` refuse to start without `--model <dir>`.
@@ -35,6 +37,7 @@ keeps `scribe`'s compiled model under `~/Library/Caches/scribe/`.
 rift engine add turn -- ~/.local/libexec/rift/endpoint ear-<host>
 rift engine add words -- ~/.local/libexec/rift/transcribe/bin/transcribe ear-<host> --model <dir>
 rift engine add speech -- ~/.local/libexec/rift/read-aloud mouth-<host>
+rift engine add speech -- ~/.local/libexec/rift/read-aloud mouth-<host> --tts phonon  # in place of Pocket
 rift engine add words -- ~/.local/libexec/rift/scribe ear-<host> --model ~/.local/libexec/rift/models/parakeet  # in place of transcribe
 rift engine add talkers -- ~/.local/libexec/rift/diarize ear-<host> --model ~/.local/libexec/rift/models/diarize --profiles ~/.config/diarize
 ```
@@ -115,17 +118,40 @@ closes every turn at 830 ms, and a bar of 0.9 still cuts 17 (observed 2026-11-26
 speech ends (1.66 s of voice), 770 ms with `--short-ms 2000` (observed 2026-11-26).
 
 `read-aloud` speaks a say's text in spans of whole sentences as it comes, a say's queued texts
-and its end joined first. A span ends at the last sentence end (`.`, `!` or `?` then a space, so
-an abbreviation's period ends one too) within 390 bytes, Pocket's 120-token piece at 3.25 bytes
-a token, the fewest of three texts (3.26 to 3.72); a longer sentence is one span. Each span is
-one model call and one mark, and the model starts afresh per piece (a sentence past 120 tokens
-alone, its frames cut to what the 1024-step state leaves past the voice's 125, one stderr line
-saying so, and `spoken` then counting characters that did not sound). Inside a piece a sentence
-join is the voice's own pause, 240 to 480 ms; across pieces there is no gap (0 to 160 ms of
-quiet) but the intonation restarts. Moonshine heard two paragraphs as written at up to 118
-tokens a piece, repeated words at 167 and dropped a clause at 203; a 60-word sentence with 11
-commas, 97 tokens, ended itself at 208 of its 430-frame cap (measured 2026-11-27 · alba, seed as
-in `pocket.rs`, frames of 80 ms under 0.01 RMS counted as quiet).
+and its end joined first, through the model `--tts` names: `pocket` (the default, voice alba)
+or `phonon` (voice `default`, its checkpoint's; `--voice` takes any catalog voice by name, such
+as `Zoey`). Switching is the job's command line, `rift engine add speech -- … --tts phonon`, no
+rebuild. A span ends at the last sentence end (`.`, `!` or `?` then a space, so an
+abbreviation's period ends one too) within 390 bytes, a 120-token piece at 3.25 bytes a token:
+paragraphs run 3.1 to 3.5 bytes a token on either tokenizer, short lines, numbers, units and
+paths 2.0 to 2.9, so a span thick with numbers or paths can be two pieces; a longer sentence is one span, which ptts cuts at a comma
+when it is past a piece. Each span is one stream and one mark, the model starting afresh per
+piece. Both models take 120-token pieces: Moonshine heard Pocket's paragraphs as written at up
+to 118 tokens a piece, repeated words at 167 and dropped a clause at 203 (measured 2026-11-27);
+Phonon's own default is 50, but Whisper heard its long texts alike at 50, 80 and 120 (0.6, 0.5
+and 0.9 % of words wrong), and 50 cuts a paragraph into twice the pieces, each join an
+intonation restarted (measured 2026-12-09 · Whisper small.en, four paragraphs and a 60 s
+passage, twice each).
+
+Each span's quiet edges are cut by measure, not by count (`read-aloud/src/trim.rs`): 10 ms
+frames under 0.01 RMS are quiet, the quiet before the first loud frame cut to its last 50 ms and
+after the last to its first 100 ms. Phonon pads a piece with about 0.14 s of quiet ahead and 0.62
+s after, Pocket on ptts 0.8.4 with 0.08 to 0.26 s ahead and up to 0.1 s after, so a join between
+spans holds about 0.15 s of quiet for either and a say's first sound comes 0.05 s into its
+play. Inside a span every pause stays: sentence pauses of up to 0.46 s for Pocket and 0.63 s
+for Phonon, and where ptts cuts one span into two pieces Phonon's own join of 0.75 to
+0.87 s. Whisper heard every short line whole and the trimmed spans' words as it heard them
+untrimmed (measured 2026-12-09 · the bake-off's thirteen texts through `read-aloud`'s model,
+Whisper small.en).
+
+Tensor threads are `--threads` (4). Under a load average near 17, four threads beat one a core:
+Pocket 20× real time against 16×, Phonon 52× against 34× (measured 2026-12-09 · the bake-off,
+two texts three times each). On ptts 0.8.4 Pocket and alba run 16× real time against ptts
+0.2.3's 4.4×, first audio 40 against 51 ms; Phonon 34× (q8 weights 41×,
+not used here), first audio 12 ms, Whisper hearing 1.5 % of words wrong as for Pocket's 0.2.3
+(measured 2026-12-09 · the bake-off, warm, medians, a load average of 7 to 27 from other work on
+the machine throughout, so the times are under load). A hush stops either within milliseconds:
+a stop from the play ends the stream at its next chunk, and the next say starts at once.
 
 `transcribe` transcribes only where a turn engine on its track says there is speech: with no
 `voice` lines it transcribes nothing and holds no more than its 30 s buffer. It takes

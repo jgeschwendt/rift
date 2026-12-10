@@ -17,8 +17,7 @@ use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 use std::{env, fs, io};
 
-use link::hub;
-use read_aloud::pocket::{DIR, Pocket};
+use read_aloud::models::Model;
 use read_aloud::speak::Voice as _;
 
 /// Pocket TTS's preset voices: a text's `<voice>=` prefix is read as a voice only when it names
@@ -41,7 +40,9 @@ fn main() -> io::Result<()> {
             .unwrap_or(("alba", arg));
         let pocket = match pockets.entry(voice) {
             Entry::Occupied(held) => held.into_mut(),
-            Entry::Vacant(free) => free.insert(Pocket::load(&hub(DIR[0], DIR[1]), voice)?),
+            Entry::Vacant(free) => {
+                free.insert(Model::load(&["--voice".to_owned(), voice.to_owned()])?)
+            }
         };
         pocket.speak(text, &mut |chunk| {
             said.extend_from_slice(chunk);

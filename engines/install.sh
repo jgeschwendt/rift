@@ -22,6 +22,9 @@ hf() { uv tool run --quiet --from huggingface_hub==2.4.0 hf download "$@" --quie
 hf Tinysoft/silero-vad-6.2 silero_vad.onnx --revision 3034960e5d3beb943b860ec0ea1a857bdae4ae96
 hf pipecat-ai/smart-turn-v3 smart-turn-v3.2-cpu.onnx --revision f766f81d3cfdf7737ac64aad813d91bbfd56bf93
 hf kyutai/pocket-tts-without-voice-cloning tts_b6369a24.safetensors tokenizer.json embeddings/alba.safetensors --revision 00eac05ed3d16bdc3f6b5d598874019c34a89214
+# Phonon, read-aloud's other model (`--tts phonon`), and its voice catalog
+hf gradium/phonon-31m-en config.json default-voice.safetensors model.safetensors tokenizer.json --revision 92741c5b07d085ff840e26fea8ce43110b87852f
+hf gradium/phonon-voices --revision a0637bef1714e5a42545a52932fedd71ed9ed522 --include voices.jsonl --include 'voices/*'
 # Moonshine as the locked moonshine-voice pins it (its manifest, each file's size and CRC32C)
 fetch='import sys; from pathlib import Path; from moonshine_voice import ModelArch, get_model_for_language as get
 print(get("en", ModelArch.MEDIUM_STREAMING, cache_root=Path(sys.argv[1]))[0])'
@@ -31,6 +34,7 @@ host=${host:-<name>}
 echo "rift engine add turn -- $prefix/endpoint ear-$host"
 echo "rift engine add words -- $prefix/transcribe/bin/transcribe ear-$host --model $model"
 echo "rift engine add speech -- $prefix/read-aloud mouth-$host"
+echo "rift engine add speech -- $prefix/read-aloud mouth-$host --tts phonon  # in place of Pocket"
 # scribe, macOS with Swift 6.2 or later, else skipped in one line: built in release at its
 # Package.resolved pin, Parakeet Ultra and the CTC 110M vocabulary model fetched at their pins
 # into one --model directory
