@@ -20,6 +20,8 @@ ort = "=2.0.0-rc.13"
 ptts = { version = "=0.8.4", features = ["hf"] }
 # the Whisper log-mel front end Smart Turn reads
 rustfft = "=6.4.1"
+# poll(2), safely: a connection's read waits on its socket and its shutdown's pipe together
+rustix = { version = "=1.1.6", features = ["event"] }
 serde_json = "=1.0.154"
 # SIGTERM, SIGINT, SIGHUP into a thread, as rift's own
 signal-hook = "=0.4.6"
