@@ -15,6 +15,7 @@ version.workspace = true
 fake = []
 
 [dependencies]
+rustix.workspace = true
 serde_json.workspace = true
 signal-hook.workspace = true
 

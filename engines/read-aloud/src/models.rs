@@ -188,7 +188,6 @@ pub fn threads(args: &[String]) -> io::Result<()> {
 )]
 mod tests {
     use std::io;
-    use std::time::{Duration, Instant};
 
     use super::{Model, PHONON, POCKET, failed};
     use crate::speak::Voice as _;
@@ -204,7 +203,11 @@ mod tests {
         args.iter().map(ToString::to_string).collect()
     }
 
-    /// A stop mid-span ends the stream within 200 ms, and the next span speaks at once.
+    /// A stop mid-span ends the stream: nothing is given after it, and the next span speaks.
+    /// No time is asserted: the stop returns once ptts joins its workers, after the model step
+    /// under way, which no stop interrupts, and load or an unoptimized build stretches that step,
+    /// never what is heard (engines/README.md; the gate's build joined in up to 0.5 s at a load
+    /// average near 60, measured 2026-12-09).
     #[test]
     fn cancels() -> io::Result<()> {
         if !weights() {
@@ -212,17 +215,12 @@ mod tests {
         }
         for tts in ["pocket", "phonon"] {
             let mut model = Model::load(&args(&["--tts", tts]))?;
-            let mut stopped = Vec::new();
+            let mut gives = 0u8;
             model.speak(LONG, &mut |_| {
-                stopped.push(Instant::now());
+                gives = gives.saturating_add(1);
                 Ok(false)
             })?;
-            let took = stopped.first().map(Instant::elapsed).unwrap_or_default();
-            assert_eq!(stopped.len(), 1, "{tts}: stopped at the first give");
-            assert!(
-                took < Duration::from_millis(200),
-                "{tts}: stopped in {took:?}"
-            );
+            assert_eq!(gives, 1, "{tts}: nothing given after the stop");
             assert!(
                 !said(&mut model, "Next.")?.is_empty(),
                 "{tts}: the next span"

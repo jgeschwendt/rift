@@ -7,11 +7,12 @@
 pub mod fake {
     use std::os::unix::net::UnixListener;
     use std::path::PathBuf;
+    use std::sync::Arc;
     use std::{env, fs, io, process};
 
     use serde_json::{Value, json};
 
-    use super::{BufReader, Conn};
+    use super::Conn;
 
     /// A socket in a directory of its own under the system's temp directory.
     #[derive(Debug)]
@@ -27,12 +28,7 @@ pub mod fake {
         /// The next connection, its hello answered: it and its first request.
         #[inline]
         pub fn accept(&self) -> io::Result<(Conn, Value)> {
-            let (write, _) = self.listener.accept()?;
-            let mut conn = Conn {
-                hello: Value::Null,
-                read: BufReader::new(write.try_clone()?),
-                write,
-            };
+            let mut conn = Conn::on(self.listener.accept()?.0, Arc::new(io::pipe()?))?;
             drop(conn.line()?);
             conn.send(&json!({"boot": 1u8, "ok": true, "proto": 1u8}))?;
             let request = conn.line()?;
@@ -54,13 +50,16 @@ pub mod fake {
     }
 }
 
-use std::io::{self, BufRead as _, BufReader, Write as _};
+use std::io::{self, BufRead as _, BufReader, PipeReader, PipeWriter, Read, Write as _};
 use std::net::Shutdown;
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::Duration;
 use std::{env, process, thread};
 
+use rustix::event::{PollFd, PollFlags, poll};
+use rustix::io::ioctl_fionbio;
 use serde_json::{Value, json};
 use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
 use signal_hook::iterator::Signals;
@@ -75,9 +74,38 @@ pub struct Conn {
     /// The hello's reply: the daemon's boot, version and state.
     hello: Value,
     /// Its read side, a line at a time.
-    read: BufReader<UnixStream>,
+    read: BufReader<Waking>,
     /// Its write side.
     write: UnixStream,
+}
+
+/// A connection's read side, woken by its shutdown through a pipe as well as by the socket: on
+/// macOS a read(2) already blocked on a unix socket can sleep through a shutdown(2) of it,
+/// from either side, though the end is there for the next read (observed 2026-12-09 ·
+/// read-aloud's hush mid-give, 9 of 1.2 million under load; rift#13).
+#[derive(Debug)]
+struct Waking {
+    /// The socket.
+    sock: UnixStream,
+    /// The pipe a shutdown writes a byte into, shared with the twin: never drained, so once
+    /// written every read finds the socket's end at once.
+    wake: Arc<(PipeReader, PipeWriter)>,
+}
+
+#[expect(
+    clippy::missing_trait_methods,
+    reason = "every default reads through `read`, which waits on both"
+)]
+impl Read for Waking {
+    #[inline]
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let mut either = [
+            PollFd::new(&self.sock, PollFlags::IN),
+            PollFd::new(&self.wake.0, PollFlags::IN),
+        ];
+        poll(&mut either, None).map(drop)?;
+        self.sock.read(buf)
+    }
 }
 
 impl Conn {
@@ -101,16 +129,24 @@ impl Conn {
         serde_json::from_str(&text).map_err(io::Error::other)
     }
 
+    /// A connection over `write`, its shutdown written into `wake`.
+    fn on(write: UnixStream, wake: Arc<(PipeReader, PipeWriter)>) -> io::Result<Self> {
+        ioctl_fionbio(&wake.1, true)?;
+        Ok(Self {
+            hello: Value::Null,
+            read: BufReader::new(Waking {
+                sock: write.try_clone()?,
+                wake,
+            }),
+            write,
+        })
+    }
+
     /// Connects to `sock`, says hello as `client` and sends `request`: the connection and the
     /// request's reply, or the refusing line as the error.
     #[inline]
     pub fn open(sock: &Path, client: &str, request: &Value) -> io::Result<(Self, Value)> {
-        let write = UnixStream::connect(sock)?;
-        let mut conn = Self {
-            hello: Value::Null,
-            read: BufReader::new(write.try_clone()?),
-            write,
-        };
+        let mut conn = Self::on(UnixStream::connect(sock)?, Arc::new(io::pipe()?))?;
         let mut reply = Value::Null;
         for line in [
             &json!({"client": client, "op": "hello", "proto": 1u8}),
@@ -135,21 +171,22 @@ impl Conn {
         writeln!(self.write, "{line}")
     }
 
-    /// Ends both directions, so a reader blocked on it wakes to its end.
+    /// Ends both directions, then wakes its reader, one already waiting included, to its end.
     #[inline]
     pub fn shutdown(&self) {
         drop(self.write.shutdown(Shutdown::Both));
+        // nonblocking: a pipe filled by earlier shutdowns already wakes every read
+        drop((&self.read.get_ref().wake.1).write(&[0]));
     }
 
     /// A second handle writing on the same connection, so one thread reads while another writes;
     /// only one of the two is ever read.
     #[inline]
     pub fn twin(&self) -> io::Result<Self> {
-        Ok(Self {
-            hello: self.hello.clone(),
-            read: BufReader::new(self.write.try_clone()?),
-            write: self.write.try_clone()?,
-        })
+        let wake = Arc::clone(&self.read.get_ref().wake);
+        let mut twin = Self::on(self.write.try_clone()?, wake)?;
+        twin.hello = self.hello.clone();
+        Ok(twin)
     }
 }
 
@@ -288,6 +325,7 @@ fn quit(line: &str, code: i32) -> ! {
 )]
 mod tests {
     use std::process::Command;
+    use std::sync::mpsc;
     use std::{env, fs, io, iter, thread};
 
     use serde_json::json;
@@ -368,11 +406,11 @@ mod tests {
         Ok(())
     }
 
-    /// A connection: hello then the request, its reply returned; a twin writing on it; a shutdown
-    /// ending it, its own read the end; a refusal its line. The end is read after the shutdown,
-    /// on the shut side: on macOS a read already blocked when a shutdown(2) lands can sleep
-    /// through it, though a fresh read sees the end (observed 2026-12-09 · the peer's read here
-    /// hung in 1 to 5 % of runs under load).
+    /// A connection: hello then the request, its reply returned; a twin writing on it; the twin's
+    /// shutdown waking the reader already waiting on it to its end, and every read after; a
+    /// refusal its line. The end is read on the shut side: the peer's read already waiting when
+    /// a shutdown(2) lands can sleep through it on macOS (observed 2026-12-09 · the peer's read
+    /// here hung in 1 to 5 % of runs under load), and only this side's reads wait on the pipe.
     #[test]
     fn connection() -> io::Result<()> {
         let fake = Fake::new("link-connection")?;
@@ -381,25 +419,32 @@ mod tests {
             let said =
                 |cause: Option<io::Error>| cause.map(|why| why.to_string()).unwrap_or_default();
             let (mut conn, reply) = Conn::open(&sock, "test", &json!({"op": "x"}))?;
-            conn.twin()?.send(&json!({"op": "y"}))?;
-            conn.shutdown();
-            let ended = said(conn.line().err());
+            let boot = conn.hello()["boot"].clone();
+            let mut twin = conn.twin()?;
+            twin.send(&json!({"op": "y"}))?;
+            let (heard, hearing) = mpsc::channel();
+            let reader = thread::spawn(move || -> io::Result<[String; 2]> {
+                heard.send(conn.line()?).map_err(io::Error::other)?;
+                Ok([said(conn.line().err()), said(conn.line().err())])
+            });
+            let first = hearing.recv().map_err(io::Error::other)?;
+            twin.shutdown();
+            twin.shutdown();
+            let [ended, again] = reader.join().ok().transpose()?.unwrap_or_default();
             let refused = said(Conn::open(&sock, "test", &json!({"op": "x"})).err());
-            Ok(format!(
-                "{} {reply} {ended} {refused}",
-                conn.hello()["boot"]
-            ))
+            Ok(format!("{boot} {reply} {first} {ended}, {again} {refused}"))
         });
         let (mut conn, request) = fake.accept()?;
         assert_eq!(request, json!({"op": "x"}), "the request after the hello");
         conn.send(&json!({"ok": true, "seq": 1u8}))?;
         assert_eq!(conn.line()?, json!({"op": "y"}), "the twin's line");
+        conn.send(&json!({"op": "z"}))?;
         let (mut other, _) = fake.accept()?;
         other.send(&json!({"code": "taken", "ok": false}))?;
         assert_eq!(
             client.join().ok().transpose()?.unwrap_or_default(),
-            r#"1 {"ok":true,"seq":1} the connection ended {"code":"taken","ok":false}"#,
-            "the hello's boot, the reply, the shutdown's end, then the refusal"
+            r#"1 {"ok":true,"seq":1} {"op":"z"} the connection ended, the connection ended {"code":"taken","ok":false}"#,
+            "the hello's boot, the reply, a line, the shutdown's end twice, then the refusal"
         );
         Ok(())
     }

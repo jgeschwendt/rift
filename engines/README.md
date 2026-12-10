@@ -150,8 +150,17 @@ two texts three times each). On ptts 0.8.4 Pocket and alba run 16× real time ag
 0.2.3's 4.4×, first audio 40 against 51 ms; Phonon 34× (q8 weights 41×,
 not used here), first audio 12 ms, Whisper hearing 1.5 % of words wrong as for Pocket's 0.2.3
 (measured 2026-12-09 · the bake-off, warm, medians, a load average of 7 to 27 from other work on
-the machine throughout, so the times are under load). A hush stops either within milliseconds:
-a stop from the play ends the stream at its next chunk, and the next say starts at once.
+the machine throughout, so the times are under load). A hush silences either at once: the play
+is shut and nothing more is given. The stream then stops at its next chunk, its workers
+finishing the model step under way, which nothing interrupts, before the next say can start:
+release builds join in 7 ms at the median (p90 23 ms) beside the machine's own load, and 12
+to 42 ms (p90 54 to 214 ms) with sixteen busy loops added, a load average of 30 to 60; the
+gate's unoptimized build takes 110 to 320 ms, up to 0.5 s (measured 2026-12-09 · `LONG`, 40
+stops per model). A hush wakes the speaking even while it waits on a give's reply:
+`link`'s reads wait on the socket and on a pipe its shutdown writes, since on macOS a read
+already blocked on a unix socket can sleep through a shutdown(2) of it (measured 2026-12-09 ·
+a hush mid-give against a play that never answers, 1.2 million rounds under the same load:
+9 never woke before, none of 2.4 million after).
 
 `transcribe` transcribes only where a turn engine on its track says there is speech: with no
 `voice` lines it transcribes nothing and holds no more than its 30 s buffer. It takes
