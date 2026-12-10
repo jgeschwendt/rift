@@ -1,35 +1,33 @@
-//! `read-aloud <track> [--voice <name>] [--pocket <dir>]`: rift's reference speech engine on the
-//! mouth `<track>`. Pocket TTS speaks each say as its text comes, in spans of whole sentences
-//! as long as one model piece, in the preset voice `--voice` (default alba), its 24 kHz audio
-//! given as it is made; `--pocket` defaults to the checkpoint's pinned snapshot in the Hugging
-//! Face cache (engines/README.md).
+//! `read-aloud <track> [--tts pocket|phonon] [--voice <name>] [--pocket <dir>] [--phonon <dir>]
+//! [--threads <n>]`: rift's reference speech engine on the mouth `<track>`. The model `--tts`
+//! names (Pocket TTS, voice alba, unless told) speaks each say as its text comes, in spans of
+//! whole sentences as long as one model piece, its 24 kHz audio given as it is made; each
+//! checkpoint defaults to its pinned snapshot in the Hugging Face cache (engines/README.md),
+//! `--threads` to 4.
 #![expect(
     unused_crate_dependencies,
     reason = "the library's, which the binary reaches through it"
 )]
 
 use std::env;
-use std::path::PathBuf;
 use std::process::ExitCode;
 
-use link::{flag, hub};
-use read_aloud::pocket::{DIR, Pocket};
+use read_aloud::models::{self, Model};
 use read_aloud::speak;
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
     let Some(track) = args.first().filter(|held| !held.starts_with('-')) else {
-        eprintln!("usage: read-aloud <track> [--voice <name>] [--pocket <dir>]");
+        eprintln!(
+            "usage: read-aloud <track> [--tts pocket|phonon] [--voice <name>] [--pocket <dir>] \
+             [--phonon <dir>] [--threads <n>]"
+        );
         return ExitCode::from(2);
     };
-    let dir = flag(&args, "pocket").map_or_else(|| hub(DIR[0], DIR[1]), PathBuf::from);
-    let mut voice = match Pocket::load(&dir, flag(&args, "voice").unwrap_or("alba")) {
+    let mut voice = match models::threads(&args).and_then(|()| Model::load(&args)) {
         Ok(voice) => voice,
         Err(cause) => {
-            eprintln!(
-                "read-aloud: {}: {cause}; the download is in engines/README.md",
-                dir.display()
-            );
+            eprintln!("read-aloud: {cause}; the downloads are in engines/README.md");
             return ExitCode::FAILURE;
         }
     };

@@ -16,15 +16,27 @@ use std::thread;
 use link::{Conn, hex};
 use serde_json::{Value, json};
 
-use crate::pocket::PIECE;
+/// Tokens per model piece at most, whole sentences joined up to it, a longer sentence alone.
+///
+/// Each piece starts afresh, so its joins are the voice's own pauses, and the speaking cuts its
+/// spans to fit one. Moonshine heard two paragraphs of Pocket's as written up to 118 tokens a
+/// piece, repeated words at 167 and dropped a clause at 203 (measured 2026-11-27). Phonon's own
+/// default is 50, but Whisper heard its long texts alike at 50, 80 and 120 (0.6, 0.5 and 0.9 %
+/// of words wrong, one or two words a run), and at 50 a paragraph is cut into twice the pieces,
+/// each join an intonation restarted (measured 2026-12-09 · Whisper small.en, four 290 to
+/// 325-byte texts and a 923-byte passage, twice each).
+pub const PIECE: usize = 120;
 
 /// The hello's client.
 const CLIENT: &str = "read-aloud/0.1.0";
 /// Samples in a give at most: 16384 bytes of 16-bit PCM.
 const GIVE: usize = 8192;
-/// Bytes in a span of several sentences at most: Pocket's piece in tokens at 3.25 bytes each,
-/// the fewest its tokenizer gave three texts (3.26 to 3.72, measured 2026-11-27), so a span is
-/// one piece and its mark lands where the model would start afresh.
+/// Bytes in a span of several sentences at most: a piece in tokens at 3.25 bytes each, about the
+/// fewest either model's tokenizer gives prose (3.11 to 3.48 over five paragraphs, 3.26 to 3.72
+/// for Pocket's over three texts), so a span of prose is one piece and its mark lands where the
+/// model starts afresh. Short lines, numbers, units and paths run 2.0 to 2.9 bytes a token, so a
+/// span thick with the latter can be two pieces, the model starting afresh at a sentence end inside it (measured
+/// 2026-11-27 and 2026-12-09 · ptts's tokenizers over the bake-off's thirteen texts).
 const SPAN: usize = PIECE.saturating_mul(13).div_euclid(4);
 
 /// A text-to-speech model.

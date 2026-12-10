@@ -11,6 +11,7 @@ words event naming the fixture's words, then a say of a reply, its spoken count 
 fake output took. The feed's lines land in <out>/feed.jsonl, the verdict on stdout, exit 0 when it
 holds. $PROVE_WORDS names the words engine, transcribe (the default) or scribe, its weights in
 $TRANSCRIBE_MODEL or $SCRIBE_MODEL; the other models are read from their defaults (README.md).
+$PROVE_TTS names read-aloud's model, pocket (the default) or phonon.
 With $PROVE_TERMS the fixture is fixtures/term.pcm (Pocket TTS saying "Open the Phlogix
 dashboard, please.", an invented word scribe hears as Flogix without a vocabulary, measured
 2026-11-26) and the words engine takes --terms with that file: the final must name Phlogix.
@@ -46,6 +47,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 TERMS = os.environ.get("PROVE_TERMS")
+TTS = os.environ.get("PROVE_TTS", "pocket")
 FIXTURE, HEARD = ("term.pcm", ("phlogix",)) if TERMS else ("phrase.pcm", ("kitchen", "lights"))
 HERE = Path(__file__).parent
 REPLY = "Sure, the kitchen lights are on now. Anything else?"
@@ -125,7 +127,7 @@ class Proof:
         for name, args in (
             ("endpoint", [str(bins / "endpoint"), "ear-desk"]),
             (words, [*engine, "ear-desk", *model]),
-            ("read-aloud", [str(bins / "read-aloud"), "mouth-desk"]),
+            ("read-aloud", [str(bins / "read-aloud"), "mouth-desk", "--tts", TTS]),
         ):
             self.run(*args, stderr=(self.out / f"{name}.err").open("w"))
         want = {"ear-desk": {"turn": "endpoint", "words": words}}
