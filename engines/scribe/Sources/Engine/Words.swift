@@ -4,6 +4,9 @@ import Foundation
 let capSpan = 20_000_000
 /// The µs a frame spans.
 let frameSpan = 20_000
+/// The µs before a voice's pre-roll within which the last final's end opens its span instead:
+/// speech too quiet to be a voice between two turns is decoded with the second.
+let join = 2_000_000
 /// The frames kept: 30 s.
 let keptFrames = 1_500
 /// The µs the cap waits behind the newest frame: past a voice's close and its line, as
@@ -70,13 +73,16 @@ final class Words {
     return try await finish(begin, end)
   }
 
-  /// A voice line: an on opens a span from `start` less the pre-roll unless one is open (a turn
-  /// held across voices); an off leaves the span open for its turn, but closes a carried span
-  /// it ends at or before, which then holds none of that voice.
+  /// A voice line: an on opens a span unless one is open (a turn held across voices), from the
+  /// last final's end when that lies under `join` before the pre-roll, else from `start` less the
+  /// pre-roll; an off leaves the span open for its turn, but closes a carried span it ends at or
+  /// before, which then holds none of that voice.
   func voiced(_ on: Bool, _ start: Int) {
     if !on, carried, let begin, start <= begin { self.begin = nil }
     // a voice at or before the last final's end, a replay's, opens nothing
-    if on, begin == nil, start > floor { (begin, carried) = (max(floor, start - preroll), false) }
+    if on, begin == nil, start > floor {
+      (begin, carried) = (start - preroll - floor < join ? floor : start - preroll, false)
+    }
     voice = on && begin != nil
   }
 
