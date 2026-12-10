@@ -125,12 +125,29 @@ final class Daemon: @unchecked Sendable {
     let said = try await run(
       Words(model: model, floor: 500_000),
       [
-        .frames(0, 0, 50), .frames(1_000_000, 0.05, 6), .on(1_000_000),
-        .frames(1_120_000, 0.05, 44), .frames(2_000_000, 0, 13), .off(2_000_000),
-        .frames(2_260_000, 0, 6), .turn(2_000_000),
+        .frames(0, 0, 150), .frames(3_000_000, 0.05, 6), .on(3_000_000),
+        .frames(3_120_000, 0.05, 44), .frames(4_000_000, 0, 13), .off(4_000_000),
+        .frames(4_260_000, 0, 6), .turn(4_000_000),
       ])
-    #expect(spans(said) == ["750000 2000000"] && finals(said) == [["w5 1000000 2000000"]])
+    #expect(spans(said) == ["2750000 4000000"] && finals(said) == [["w5 3000000 4000000"]])
     #expect(model.given.map(\.count) == [20_000], "1.25 s: the pre-roll and the voice")
+  }
+
+  @Test(
+    "a voice within the join of the last final's end opens its span there: a word too quiet to be a voice between two turns is heard with the next"
+  )
+  func joined() async throws {
+    let said = try await run(
+      Words(model: Stub(), floor: nil),
+      [
+        .on(3_000_000), .frames(3_000_000, 0.05, 25), .off(3_500_000), .frames(3_500_000, 0, 15),
+        .turn(3_500_000), .frames(3_800_000, 0.02, 10), .frames(4_000_000, 0, 50),
+        .on(5_000_000), .frames(5_000_000, 0.07, 25), .off(5_500_000), .frames(5_500_000, 0, 15),
+        .turn(5_500_000),
+      ])
+    #expect(spans(said) == ["2750000 3500000", "3500000 5500000"])
+    #expect(
+      finals(said) == [["w5 3000000 3500000"], ["w2 3800000 4000000", "w7 5000000 5500000"]])
   }
 
   @Test("a turn held across two voices: one decode, one final, its pause included")
@@ -156,11 +173,14 @@ final class Daemon: @unchecked Sendable {
         .on(2_500_000), .frames(2_500_000, 0.07, 50), .turn(2_000_000), .off(3_500_000),
         .frames(3_500_000, 0, 15), .turn(3_500_000),
       ])
-    #expect(spans(said) == ["750000 2000000", "2000000 3500000"])
+    // from through, 0, its pre-roll within the join of it
+    #expect(spans(said) == ["0 2000000", "2000000 3500000"])
     #expect(finals(said) == [["w5 1000000 2000000"], ["w7 2500000 3500000"]])
   }
 
-  @Test("resumed from through: a replayed voice and turn open nothing, a late one keeps the span")
+  @Test(
+    "resumed from through: a replayed voice and turn open nothing, a late one opens from through, within the join"
+  )
   func resumed() async throws {
     let model = Stub()
     let said = try await run(
@@ -170,7 +190,7 @@ final class Daemon: @unchecked Sendable {
         .turn(1_500_000), .frames(1_800_000, 0, 60), .on(3_000_000), .turn(1_500_000),
         .frames(3_000_000, 0.07, 25), .off(3_500_000), .frames(3_500_000, 0, 15), .turn(3_500_000),
       ])
-    #expect(spans(said) == ["2750000 3500000"] && finals(said) == [["w7 3000000 3500000"]])
+    #expect(spans(said) == ["2000000 3500000"] && finals(said) == [["w7 3000000 3500000"]])
     #expect(model.given.count == 1, "the fresh voice's alone")
   }
 
