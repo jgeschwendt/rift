@@ -369,40 +369,37 @@ mod tests {
     }
 
     /// A connection: hello then the request, its reply returned; a twin writing on it; a shutdown
-    /// ending it, read as an error; a refusal its line.
+    /// ending it, its own read the end; a refusal its line. The end is read after the shutdown,
+    /// on the shut side: on macOS a read already blocked when a shutdown(2) lands can sleep
+    /// through it, though a fresh read sees the end (observed 2026-12-09 · the peer's read here
+    /// hung in 1 to 5 % of runs under load).
     #[test]
     fn connection() -> io::Result<()> {
         let fake = Fake::new("link-connection")?;
         let sock = fake.sock.clone();
         let client = thread::spawn(move || -> io::Result<String> {
-            let (conn, reply) = Conn::open(&sock, "test", &json!({"op": "x"}))?;
+            let said =
+                |cause: Option<io::Error>| cause.map(|why| why.to_string()).unwrap_or_default();
+            let (mut conn, reply) = Conn::open(&sock, "test", &json!({"op": "x"}))?;
             conn.twin()?.send(&json!({"op": "y"}))?;
             conn.shutdown();
-            let refused = Conn::open(&sock, "test", &json!({"op": "x"})).err();
+            let ended = said(conn.line().err());
+            let refused = said(Conn::open(&sock, "test", &json!({"op": "x"})).err());
             Ok(format!(
-                "{} {reply} {}",
-                conn.hello()["boot"],
-                refused.map(|cause| cause.to_string()).unwrap_or_default()
+                "{} {reply} {ended} {refused}",
+                conn.hello()["boot"]
             ))
         });
         let (mut conn, request) = fake.accept()?;
         assert_eq!(request, json!({"op": "x"}), "the request after the hello");
         conn.send(&json!({"ok": true, "seq": 1u8}))?;
         assert_eq!(conn.line()?, json!({"op": "y"}), "the twin's line");
-        assert_eq!(
-            conn.line()
-                .map_err(|cause| cause.to_string())
-                .err()
-                .as_deref(),
-            Some("the connection ended"),
-            "the shutdown"
-        );
         let (mut other, _) = fake.accept()?;
         other.send(&json!({"code": "taken", "ok": false}))?;
         assert_eq!(
             client.join().ok().transpose()?.unwrap_or_default(),
-            r#"1 {"ok":true,"seq":1} {"code":"taken","ok":false}"#,
-            "the hello's boot, the reply, then the refusal"
+            r#"1 {"ok":true,"seq":1} the connection ended {"code":"taken","ok":false}"#,
+            "the hello's boot, the reply, the shutdown's end, then the refusal"
         );
         Ok(())
     }
