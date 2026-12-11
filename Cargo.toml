@@ -12,7 +12,7 @@ version = "0.1.0"
 
 [dependencies]
 # `setup` and `upgrade`: packslip installs, hotswap keeps the versions and swaps (gigantic.dev/hotswap/).
-hotswap = { git = "https://github.com/jgeschwendt/hotswap", rev = "7d2703921f38ca5d4133420555ff879eaa66b184" }
+hotswap = { git = "https://github.com/jgeschwendt/hotswap", rev = "a647a44b10a0d709219bb1a5acf7ac500228ff22" }
 # A connection's reads poll its socket and the pipe its cut writes into (`Waking`), and the pipe's
 # write end is nonblocking: std has neither and `unsafe_code` is forbidden. The engines' pin.
 rustix = { version = "=1.1.6", features = ["event"] }
