@@ -1105,9 +1105,9 @@ fn lock(live: &Mutex<Live>) -> MutexGuard<'_, Live> {
 }
 
 /// rift's hotswap manifest (gigantic.dev/hotswap/): releases from jgeschwendt/rift under its
-/// packslip signer and `rift setup` after each swap. No agent to kickstart and no drain step:
-/// setup itself swaps the daemon, whose SIGTERM is the daemon's own drain, and returns once the
-/// new one answers ready. The smoke is the new binary's `version`, then
+/// packslip signer and `rift setup` after each swap. No agent for hotswap to restart and no drain
+/// step: setup itself reloads the daemon, whose SIGTERM is the daemon's own drain, and returns
+/// once the new one answers ready. The smoke is the new binary's `version`, then
 /// `status` until the daemon answers with that same version, 30 s at most.
 fn manifest() -> hotswap::Manifest {
     let owned = |words: &[&str]| words.iter().map(|&word| word.to_owned()).collect();
@@ -3408,30 +3408,17 @@ fn main() -> ExitCode {
                     Duration::from_millis(setting("RIFT_RELOAD_MS", 15_000)),
                     Duration::from_millis(setting("RIFT_READY_MS", 30_000)),
                 );
-                // `name` kickstarted (unless it carries a managed launch constraint), else loaded afresh, then waited on until the daemon's
-                // health is `done`; a job launchd refused to spawn stays refused through any
-                // kickstart, so one not done past the first budget is loaded afresh, once
-                let up = |name: &str,
-                          file: &Path,
-                          err: &str,
-                          kick: bool,
-                          done: &dyn Fn(&Value) -> bool| {
+                // `name` loaded afresh, booted out first when loaded, then waited on until the
+                // daemon's health is `done`: a restart in place keeps the launch constraint a job
+                // loaded at login carries (`managed LWCR`), which a swap invalidates, and launchd
+                // then refuses every spawn (docs/index.html#identity). One not done past the first
+                // budget is loaded afresh once more
+                let up = |name: &str, file: &Path, err: &str, done: &dyn Fn(&Value) -> bool| {
                     let load = || -> io::Result<()> {
                         unload(name)?;
                         must(&["bootstrap", &gui, &file.to_string_lossy()])
                     };
-                    // a job loaded at login carries a managed launch constraint a swap
-                    // invalidates and a kickstart keeps: it is loaded afresh, which drops it
-                    if kick
-                        && !String::from_utf8_lossy(
-                            &call(&["print", &format!("{gui}/{name}")])?.stdout,
-                        )
-                        .contains("managed LWCR")
-                    {
-                        must(&["kickstart", "-k", &format!("{gui}/{name}")])?;
-                    } else {
-                        load()?;
-                    }
+                    load()?;
                     if ready(first, done) {
                         return Ok(());
                     }
@@ -3457,14 +3444,16 @@ fn main() -> ExitCode {
                             .into_owned(),
                     )
                 };
+                let off =
+                    |listed: &str, job: &str| listed.contains(&format!("\"{job}\" => disabled"));
                 let disabled = |listed: &str, job: &str| {
-                    let off = listed.contains(&format!("\"{job}\" => disabled"));
-                    if off {
+                    let out = off(listed, job);
+                    if out {
                         println!(
                             "{job} is disabled, so written and not loaded; launchctl enable {gui}/{job} stands it"
                         );
                     }
-                    off
+                    out
                 };
                 // an engine's job, one per kind (docs/index.html#engines)
                 let kinds = ["echo", "speech", "talkers", "turn", "words"];
@@ -3549,7 +3538,7 @@ fn main() -> ExitCode {
                         );
                         return Ok(());
                     }
-                    return up(&job, &file, &err, false, &listed);
+                    return up(&job, &file, &err, &listed);
                 }
                 // 2026-11-22: an earlier build installed under another label and state root. Any
                 // other agent whose program is this binary's `serve` is such an install, retired
@@ -3623,8 +3612,7 @@ fn main() -> ExitCode {
                     return Ok(());
                 }
                 // asked before anything is written: no launchctl (Linux) leaves nothing behind
-                let swap =
-                    loaded(label)? && fs::read_to_string(&path).is_ok_and(|held| held == plist);
+                let _: bool = loaded(label)?;
                 let mac = named()?;
                 let (listened, mouthsheet) = (
                     standing(ear, "ear", "--mic", &mac),
@@ -3776,11 +3764,9 @@ security import "$1/identity.p12" -k "$3" -P "$2" -T /usr/bin/codesign"#,
                 // the ear and the mouth out first, so the new daemon lists only what loads after it
                 unload(ear)?;
                 unload(mouth)?;
-                // the same plist loaded and the release not re-signed: a swap is one kickstart;
-                // else it is loaded afresh, since launchd refused a kickstart onto a changed
-                // signature (docs/index.html#identity, observed 2026-11-25)
+                // ready once a daemon other than the one it replaces answers
                 let before = serving().map(|health| health["pid"].clone());
-                up(label, &path, "serve.err", swap && !signed, &|health| {
+                up(label, &path, "serve.err", &|health| {
                     Some(&health["pid"]) != before.as_ref()
                 })?;
                 // the ear, then the mouth, only once the daemon is up: whatever fails there leaves
@@ -3806,7 +3792,7 @@ security import "$1/identity.p12" -k "$3" -P "$2" -T /usr/bin/codesign"#,
                         );
                         return Ok(());
                     }
-                    up(job, file, &format!("{kind}.err"), false, &listed)
+                    up(job, file, &format!("{kind}.err"), &listed)
                 };
                 stand(ear, "ear", &heard)?;
                 // the mouth's copy and plist written only now, the daemon and the ear good; from
@@ -3824,9 +3810,9 @@ security import "$1/identity.p12" -k "$3" -P "$2" -T /usr/bin/codesign"#,
                     gone(&mouthcopy);
                 })?;
                 // since 2026-11-28: an engine job written before `ProcessType` ran as a daemon,
-                // throttled; given the key, booted out and loaded afresh unless disabled, never
-                // kickstarted. A failure restores the old plist, so the next setup tries again,
-                // and is one line: an engine never fails the daemon's setup
+                // throttled; given the key, booted out and loaded afresh unless disabled. A failure
+                // restores the old plist, so the next setup tries again, and is one line: an
+                // engine never fails the daemon's setup
                 let migrate = |file: &Path, job: &str, read: io::Result<String>| {
                     let held = read?;
                     let key = "<key>ProgramArguments</key>";
@@ -3847,6 +3833,14 @@ security import "$1/identity.p12" -k "$3" -P "$2" -T /usr/bin/codesign"#,
                     };
                     reload().inspect_err(|_| drop(write(file, &held)))
                 };
+                // an engine job on the link runs the release a swap replaces and ends with the
+                // daemon's connection: loaded at login, its respawn is refused as the daemon's
+                // would be, so it is loaded afresh too unless disabled, its failure one line
+                let afresh = |file: &Path, job: &str| -> io::Result<()> {
+                    unload(job)?;
+                    must(&["bootstrap", &gui, &file.to_string_lossy()])
+                };
+                let on_link = format!("<array><string>{}</string>", exe.display());
                 for (file, job) in kinds.map(engine) {
                     let held = fs::read_to_string(&file);
                     if held
@@ -3855,8 +3849,14 @@ security import "$1/identity.p12" -k "$3" -P "$2" -T /usr/bin/codesign"#,
                     {
                         continue;
                     }
+                    let swapped = held.as_ref().is_ok_and(|text| {
+                        text.contains("<key>ProcessType</key>") && text.contains(&on_link)
+                    }) && !off(&listed_off, &job);
                     if let Err(cause) = migrate(&file, &job, held) {
                         println!("{job} not migrated, the next setup tries again: {cause}");
+                    }
+                    if swapped && let Err(cause) = afresh(&file, &job) {
+                        println!("{job} not reloaded, the next setup tries again: {cause}");
                     }
                 }
                 Ok(())

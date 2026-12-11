@@ -29,8 +29,8 @@
           "resolved": "src/main.rs:1636",
           "text": "one instance, by an exclusive flock on run/serve.lock opened append, never create, so a second instance cannot even truncate the lock file",
           "verified": {
-            "digest": "ea4979b692b3a41e261e6b7fa3acedd6c80874bc51a1f91b61af7248a11057c6",
-            "sha": "9b928996dc031839f2a8773cadbce5d8d93b8567"
+            "digest": "f4f7d8c0ec9062a9e4d8c47b90233972b252c15bb7c399ba4fb3fd8a7959f8e6",
+            "sha": "b460f78b1f3a267d719b04a9e1e813aecf0fa131"
           }
         },
         {
@@ -41,8 +41,8 @@
           "resolved": "src/main.rs:1653",
           "text": "the socket lives in a run/ directory the daemon creates 0700 and checks is this user's and closed to group and other, else it refuses and removes the socket",
           "verified": {
-            "digest": "ea4979b692b3a41e261e6b7fa3acedd6c80874bc51a1f91b61af7248a11057c6",
-            "sha": "9b928996dc031839f2a8773cadbce5d8d93b8567"
+            "digest": "f4f7d8c0ec9062a9e4d8c47b90233972b252c15bb7c399ba4fb3fd8a7959f8e6",
+            "sha": "b460f78b1f3a267d719b04a9e1e813aecf0fa131"
           }
         },
         {
@@ -53,8 +53,8 @@
           "resolved": "src/main.rs:1622",
           "text": "the daemon arms SIGHUP, SIGINT and SIGTERM before anything else in its boot, so a stop during the boot waits for the drain and never kills",
           "verified": {
-            "digest": "ea4979b692b3a41e261e6b7fa3acedd6c80874bc51a1f91b61af7248a11057c6",
-            "sha": "9b928996dc031839f2a8773cadbce5d8d93b8567"
+            "digest": "f4f7d8c0ec9062a9e4d8c47b90233972b252c15bb7c399ba4fb3fd8a7959f8e6",
+            "sha": "b460f78b1f3a267d719b04a9e1e813aecf0fa131"
           }
         }
       ],
