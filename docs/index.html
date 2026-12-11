@@ -345,10 +345,13 @@
     <li><strong>A new signature, a fresh load.</strong> macOS checks a launch agent's program
       against the signature it last recorded for it, and updates that record only after a launch:
       a kickstart onto a re-signed release is refused, and stays refused through every later
-      kickstart, while a bootout then a bootstrap starts it at once (observed 2026-11-25). So a run
-      that re-signs the release reloads the agent, never kickstarts it, as it does an agent
-      loaded at login: it carries a managed launch constraint (<code>launchctl print</code>
-      says <code>managed LWCR</code>) that a swap invalidates and a kickstart keeps.
+      kickstart, while a bootout then a bootstrap starts it at once (observed 2026-11-25). An agent
+      loaded at login carries a managed launch constraint (<code>launchctl print</code> says
+      <code>managed LWCR</code>) that a swap invalidates and a restart in place keeps: every spawn
+      after it is refused (<code>needs LWCR update</code>) until a bootout and a bootstrap
+      (observed 2026-12-11 · <code>dev.gigantic.rift.echo</code> after two upgrades, 24 refused
+      spawns in 3 minutes). So setup never runs <code>launchctl kickstart</code>: every restart is
+      a bootout, a wait until <code>launchctl print</code> fails, then a bootstrap from the plist.
       Any load not ready within
       <code>$RIFT_RELOAD_MS</code> is reloaded once more before setup gives up. The ear's
       job is always loaded afresh: booted out before the daemon is touched, loaded once the new
@@ -404,8 +407,8 @@
       background-task manager's record for a plist in <code>~/Library/LaunchAgents</code> still
       held the ad-hoc identity and changed about 100 ms after the refusal (observed 2026-11-25 ·
       <code>/usr/bin/log show</code>, since zsh shadows <code>log</code>). It needs a job the
-      system already holds a record for, so the suite stands it in with the stub's
-      <code>refuse</code>. Hence a reload after any re-sign, and one reload past the first budget
+      system already holds a record for, so the suite stands a refused spawn in with the stub's
+      <code>refuse</code>. Hence a reload for every restart, and one reload past the first budget
       for whatever else refuses.</li>
     <li><strong>hotswap never re-hashes an installed release.</strong> Versions are directories,
       <code>current</code> a symlink, <code>--check</code> prints, <code>--back</code> relinks and
@@ -1017,20 +1020,18 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
       changes nothing; then the daemon's and the ear's plists by temp + rename (<code>wrote
       &lt;path&gt;</code>).</li>
     <li>The ear, then the mouth, booted out when loaded, before the daemon is touched.</li>
-    <li>The same daemon plist already loaded, the release not re-signed this run and the job's
-      <code>print</code> free of <code>managed LWCR</code>: <code>kickstart -k</code>, the swap;
-      else the reload: booted out when loaded, then <code>bootstrap</code>.</li>
-    <li>Health polled every 100 ms until a daemon answers ready (after a swap, not the one it
-      replaced). None past <code>$RIFT_RELOAD_MS</code>: <code>&lt;label&gt; not ready &lt;ms&gt;
+    <li>The daemon's reload: booted out when loaded, then <code>bootstrap</code>, never
+      <code>kickstart</code> (<a href="#identity">identity</a>).</li>
+    <li>Health polled every 100 ms until a daemon answers ready (not the one it replaced). None
+      past <code>$RIFT_RELOAD_MS</code>: <code>&lt;label&gt; not ready &lt;ms&gt;
       ms after its load; loading it again</code>, the reload once more, then at most
       <code>$RIFT_READY_MS</code>: <code>&lt;label&gt; not ready &lt;ms&gt; ms after its load; see
-      &lt;root&gt;/serve.err</code>, exit 1. launchd holds a kickstart's respawn until 10 s after
-      the last launch, so a swap soon after a load waits that out, inside the first budget.</li>
+      &lt;root&gt;/serve.err</code>, exit 1.</li>
     <li>The ear. Listed disabled by <code>launchctl print-disabled gui/&lt;id -u&gt;</code>
       (<code>"&lt;label&gt;" =&gt; disabled</code>): not loaded, one line, exit 0.
       <code>ear-&lt;host&gt;</code> already among the new daemon's <code>devices</code> (another
       device, a hand-run ear, connected first): bootstrapped, one line that the standing ear takes
-      the track over once that one leaves, exit 0, no wait. Else reloaded (never kickstarted),
+      the track over once that one leaves, exit 0, no wait. Else reloaded,
       then step 8 for it with <code>ear-&lt;host&gt;</code> among <code>devices</code> as ready
       and <code>&lt;root&gt;/ear.err</code> named. A device that connects between that check and
       the ear's own connect still passes for it; the standing ear, refused <code>taken</code>,
@@ -1051,9 +1052,14 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
       next engine is taken, exit 0: no engine fails the daemon's setup, nor so rolls back its
       upgrade; an engine whose bootstrap was refused stays down until that next setup. The
       reloaded engine may be refused <code>taken</code> until the daemon lets go of the old one's
-      connection, and reconnects as every engine does. The daemon's, the ear's and the mouth's
-      plists change with the key, so the upgrade onto it reloads all three (step 7's swap needs
-      the same plist).</li>
+      connection, and reconnects as every engine does.</li>
+    <li>Each engine job carrying the key whose program is <code>~/.local/bin/rift</code> (the
+      reference echo engine), unless listed disabled, which is left as it is: booted out when
+      loaded, then bootstrapped unwaited. It runs the release a swap replaces and ends with the
+      daemon's connection, so loaded at login its respawn would be refused
+      (<a href="#identity">identity</a>). A bootout or bootstrap refused is one line,
+      <code>&lt;label&gt; not reloaded, the next setup tries again: &lt;cause&gt;</code>, exit 0.
+      An engine on a program of its own is not touched.</li>
   </ol>
   <ul class="stack">
     <li><strong>After each bootout</strong> <code>launchctl print</code> is polled every 100 ms
@@ -1061,7 +1067,7 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
       &lt;ms&gt; ms after its bootout</code>, exit 1.</li>
     <li><strong><code>setup --remove</code>.</strong> The engine jobs go first
       (<code>dev.gigantic.rift.&lt;kind&gt;</code>, <code>kinds</code>); an install touches them
-      only by step 11. Then hotswap forgets the layout, its record and the upgrade agent (refused
+      only by steps 11 and 12. Then hotswap forgets the layout, its record and the upgrade agent (refused
       while a swap runs); every earlier install, <code>dev.gigantic.rift.ear</code>,
       <code>dev.gigantic.rift.mouth</code> and <code>dev.gigantic.rift</code> are booted out and
       their plists removed, with <code>~/.local/bin/rift</code>, the ear's and the mouth's copies
@@ -1101,8 +1107,8 @@ rift status                                   # "engines":{"ear-mac":{"echo":"ta
     <li><strong>The manifest.</strong> Repo <code>jgeschwendt/rift</code>, bin <code>rift</code>,
       setup <code>rift setup</code>, smoke <code>rift version</code> then <code>/bin/sh -c</code>
       polling <code>rift status</code> once a second, 30 tries, until its health's
-      <code>version</code> is <code>rift version</code>'s; no agents to kickstart and no drain
-      step, since setup's own swap sends the SIGTERM that is the daemon's drain.</li>
+      <code>version</code> is <code>rift version</code>'s; no agents for hotswap to restart and no
+      drain step, since setup's own reload sends the SIGTERM that is the daemon's drain.</li>
     <li><strong>The signer.</strong> <code>ps1_fby5zwdz6ddvk4frxkhs4mmpny</code>, what
       <code>packslip pin</code> prints for a release's <code>packslip.sigstore.json</code>;
       <code>v2026.11.0</code> was cut before the pin, so an install of it cannot upgrade.</li>
@@ -1208,7 +1214,7 @@ mise run dist                           # a checkout: this host's release archiv
         <tr><td class="table-mono">rift device mouth &lt;name&gt; --speaker</td><td>a device, its own process: <a href="#mouth">the mouth</a> for <code>mouth-&lt;name&gt;</code>, standing and stopping as <code>--mic</code> does; a daemon that plays nothing is <code>rift device: the daemon &lt;version&gt; plays nothing; fix: rift setup</code></td></tr>
         <tr><td class="table-mono">rift engine add &lt;kind&gt; -- &lt;command…&gt; | remove &lt;kind&gt; | list</td><td>an engine's launchd job, <code>echo</code>, <code>speech</code>, <code>talkers</code>, <code>turn</code> or <code>words</code> (<a href="#engines">engines</a>): each call that changes something printed, as <code>setup</code> prints them; a failure is <code>rift engine: &lt;line&gt;</code>, exit 1</td></tr>
         <tr><td class="table-mono">rift engine run tail &lt;ear&gt; [--tail-ms &lt;ms&gt;]</td><td>the reference echo engine on the ear track <code>&lt;ear&gt;</code> (<a href="#engines">engines</a>); prints its reply, then works until the connection ends, <code>{"code":"unknown","ok":false}</code>, exit 1</td></tr>
-        <tr><td class="table-mono">rift setup [--print | --remove]</td><td><a href="#setup">setup</a>: brings the release into hotswap's layout and links <code>~/.local/bin/rift</code> (with none installed, the latest, through packslip), signs the release and copies it to the ear's fixed path (<a href="#identity">identity</a>), then writes the daemon's plist on the link and the ear's on that copy, boots the ear's and the mouth's out, loads the daemon's, or swaps it with one <code>kickstart -k</code> where no fresh load is needed, and waits for the new daemon to answer health ready, then loads the ear's, then <a href="#mouth">the mouth's</a>, each waited on until that daemon lists its track; a failure is <code>rift setup: &lt;line naming its label&gt;</code>, exit 1, the daemon left serving; one whose track another device already holds is loaded unwaited, a disabled one left unloaded, each said in a line, exit 0; <code>--print</code> prints the three plists (the daemon's alone off macOS), <code>--remove</code> has hotswap forget the layout and the upgrade agent, unloads the three agents and removes their plists, the link, both copies, the keychain and its password</td></tr>
+        <tr><td class="table-mono">rift setup [--print | --remove]</td><td><a href="#setup">setup</a>: brings the release into hotswap's layout and links <code>~/.local/bin/rift</code> (with none installed, the latest, through packslip), signs the release and copies it to the ear's fixed path (<a href="#identity">identity</a>), then writes the daemon's plist on the link and the ear's on that copy, boots the ear's and the mouth's out, loads the daemon's afresh, booted out first when loaded, and waits for the new daemon to answer health ready, then loads the ear's, then <a href="#mouth">the mouth's</a>, each waited on until that daemon lists its track; a failure is <code>rift setup: &lt;line naming its label&gt;</code>, exit 1, the daemon left serving; one whose track another device already holds is loaded unwaited, a disabled one left unloaded, each said in a line, exit 0; <code>--print</code> prints the three plists (the daemon's alone off macOS), <code>--remove</code> has hotswap forget the layout and the upgrade agent, unloads the three agents and removes their plists, the link, both copies, the keychain and its password</td></tr>
         <tr><td class="table-mono">rift upgrade [--check | --back | --retry]</td><td>hotswap's swap onto a newer release (<a href="#upgrade">upgrade</a>): installed beside the running one, <code>current</code> moved, <code>rift setup</code>, then the smoke (<code>rift version</code>, <code>rift status</code> until the daemon answers with it); a failure rolls back. Exit 0 green or settled, 1 red, 2 unable to try</td></tr>
         <tr><td class="table-mono">rift version</td><td>stdout <code>&lt;release&gt;-&lt;build&gt;</code>, the hello's and health's <a href="protocol.html#hello"><code>version</code></a>, exit 0; <code>&lt;release&gt;</code> is the release workflow's <code>$RIFT_VERSION</code>, which <code>build.rs</code> stamps</td></tr>
       </tbody>

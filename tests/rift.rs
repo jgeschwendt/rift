@@ -4688,11 +4688,12 @@ esac
     /// serving on; it retires an earlier install (another
     /// label running the link's `serve`), moving its root here while this one is absent and
     /// leaving it otherwise, has hotswap link `~/.local/bin/rift` and load the upgrade agent,
-    /// makes the root 0700 before the agent loads, bootstraps a new plist, kickstarts the same one
-    /// loaded (its respawn held back a second, as by `ThrottleInterval`), reloads a changed one or
-    /// a re-signed release, returns only once the loaded daemon answers health ready, reloads once
-    /// a job none answers for past `$RIFT_RELOAD_MS` (`refuse`: a kickstart launchd refuses to
-    /// spawn), gives an engine job written before `ProcessType` the key and reloads it, fails on a failed bootstrap, a job still loaded past `$RIFT_BOOTOUT_MS` or none
+    /// makes the root 0700 before the agent loads, bootstraps a new plist, boots a loaded daemon
+    /// out and bootstraps it again, never restarting one in place, returns only once the loaded
+    /// daemon answers health ready, reloads once
+    /// a job none answers for past `$RIFT_RELOAD_MS` (`refuse`: a load launchd refuses to
+    /// spawn), gives an engine job written before `ProcessType` the key and reloads it, reloads
+    /// one on the link unless disabled, fails on a failed bootstrap, a job still loaded past `$RIFT_BOOTOUT_MS` or none
     /// ready past `$RIFT_READY_MS` after that reload; `upgrade`
     /// swaps under the manifest, green once the swapped daemon answers with the new version;
     /// `--remove` has hotswap forget the layout and the upgrade agent, then boots the daemon and
@@ -4840,11 +4841,10 @@ start() {{ [ -f {root}/dead ] && return; case $1 in *.ear.plist) [ -f {root}/dea
 stop() {{ kill $1 2>/dev/null || return 0; while kill -0 $1 2>/dev/null; do sleep 0.02; done; }}
 hold() {{ until RIFT_ROOT=$1 {serve} status | grep -q ready; do sleep 0.05; done; RIFT_ROOT=$1 RIFT_MIC={root}/fake {serve} device ear test-mac --mic >/dev/null 2>&1 & echo $! > {root}/holder; until RIFT_ROOT=$1 {serve} status | grep -q ear-test-mac; do sleep 0.05; done; }}
 case $1 in
-print) [ -f {root}/loaded/$job.going ] && {{ rm {root}/loaded/$job.going; exit 0; }}; [ -f {root}/loaded/$job ] || exit 113; [ -f {root}/lwcr ] && echo 'managed LWCR | has LWCR'; exit 0;;
+print) [ -f {root}/loaded/$job.going ] && {{ rm {root}/loaded/$job.going; exit 0; }}; [ -f {root}/loaded/$job ] || exit 113; exit 0;;
 bootout) [ -f {root}/fail-$job ] && {{ echo 'Boot-out failed: 5: Input/output error' >&2; exit 5; }}; stop $(cat {root}/loaded/$job); [ -f {root}/stuck ] || mv {root}/loaded/$job {root}/loaded/$job.going;;
-bootstrap) case $3 in *.upgrade.plist) touch {root}/loaded/$(basename $3 .plist); exit;; esac; held=$(sed -n 's|.*<key>RIFT_ROOT</key><string>\(.*\)</string>.*|\1|p' $3); [ -n "$(find "$held" -maxdepth 0 -perm 700)" ] && echo root 0700 >> {root}/launchctl.log; [ -f {root}/fail ] || [ -f {root}/fail-$(basename $3 .plist) ] && {{ echo 'Bootstrap failed: 5: Input/output error' >&2; exit 5; }}; start $3; case $3 in *rift.plist) [ ! -f {root}/held ] || hold "$held";; esac;;
+bootstrap) case $3 in *.upgrade.plist) touch {root}/loaded/$(basename $3 .plist); exit;; esac; held=$(sed -n 's|.*<key>RIFT_ROOT</key><string>\(.*\)</string>.*|\1|p' $3); [ -n "$(find "$held" -maxdepth 0 -perm 700)" ] && echo root 0700 >> {root}/launchctl.log; [ -f {root}/fail ] || [ -f {root}/fail-$(basename $3 .plist) ] && {{ echo 'Bootstrap failed: 5: Input/output error' >&2; exit 5; }}; [ -f {root}/refuse ] && {{ mv {root}/refuse {root}/refused; : > {root}/loaded/$(basename $3 .plist); exit; }}; start $3; case $3 in *rift.plist) [ ! -f {root}/held ] || hold "$held";; esac;;
 print-disabled) [ -f {root}/disabled ] && sed 's/.*/	"&" => disabled/' {root}/disabled; exit 0;;
-kickstart) stop $(cat {root}/loaded/${{3##*/}}); [ -f {root}/refuse ] && exit; {{ sleep 1; start {file}; }} >/dev/null 2>&1 &;;
 esac
 "#,
                 serve = env!("CARGO_BIN_EXE_rift")
@@ -4954,6 +4954,9 @@ esac
         let deafen = format!("{}{}", off(&earjob), off(&mouthjob));
         let mouthon = on(&mouthjob, &mouthfile);
         let hear = format!("print-disabled {gui}\n{}{mouthon}", on(&earjob, &earfile));
+        // a loaded daemon's reload, never a restart in place: what setup prints, and its calls
+        let reload = format!("launchctl bootout {job}\nlaunchctl bootstrap {gui} {file}\n");
+        let swapped = format!("{}bootstrap {gui} {file}\nroot 0700\n", off(&job));
         let calls = || -> Result<String, Box<dyn Error>> {
             let log = fs::read_to_string(format!("{root}/launchctl.log"))?;
             fs::remove_file(format!("{root}/launchctl.log"))?;
@@ -4981,7 +4984,8 @@ esac
         fs::write(&other, plist(&old).replace(&exe, "/usr/bin/true"))?;
         // engine jobs, as `rift engine add` writes them (`kept`) and as before `ProcessType`
         // (`stale`): echo unreadable; speech disabled, not loaded; talkers disabled, loaded; turn
-        // carrying another class in another layout, left; words loaded, migrated and reloaded
+        // carrying another class in another layout on a program that is not the link, left; words
+        // loaded, migrated and reloaded
         let kept = |kind: &str| {
             plist(&data)
                 .replace("rift</string>\n", &format!("rift.{kind}</string>\n"))
@@ -5009,10 +5013,12 @@ esac
         let missed = |kind: &str, cause: &str| {
             format!("dev.gigantic.rift.{kind} not migrated, the next setup tries again: {cause}\n")
         };
-        let background = aged("turn").replace(
-            "  <key>ProgramArguments</key>",
-            "  <key>ProcessType</key><string>Background</string>\n  <key>ProgramArguments</key>",
-        );
+        let background = aged("turn")
+            .replace(
+                "  <key>ProgramArguments</key>",
+                "  <key>ProcessType</key><string>Background</string>\n  <key>ProgramArguments</key>",
+            )
+            .replace(&exe, "/usr/bin/true");
         fs::create_dir_all(&echo.0)?;
         for (at, text) in [
             (&speech.0, aged("speech")),
@@ -5189,6 +5195,35 @@ esac
             ),
             "true true true",
         )?;
+        // an engine job on the link is loaded afresh by every setup, a disabled one (speech,
+        // talkers) left alone: turn booted out and bootstrapped; words' bootout refused, one
+        // line, exit 0
+        fs::write(format!("{root}/fail-dev.gigantic.rift.words"), "")?;
+        let (afresh, loads) = (run(&stubbed, &[], &[])?, calls()?);
+        drop(signs()?);
+        fs::remove_file(format!("{root}/fail-dev.gigantic.rift.words"))?;
+        let failure = format!(
+            "launchctl bootout {}: Boot-out failed: 5: Input/output error",
+            words.1
+        );
+        tail(
+            &afresh,
+            &format!(
+                "{bare_line}launchctl bootout {}\nlaunchctl bootstrap {gui} {}\ndev.gigantic.rift.words not reloaded, the next setup tries again: {failure}\n",
+                turn.1, turn.0
+            ),
+        )?;
+        tail(
+            &loads,
+            &format!(
+                "{mouthon}{}bootstrap {gui} {}\nroot 0700\nprint {}\nbootout {}\n",
+                off(&turn.1),
+                turn.0,
+                words.1,
+                words.1
+            ),
+        )?;
+        same(&afresh.starts_with("0\n").to_string(), "true")?;
         // gone again, so the runs below meet no engine job
         for planted in [
             echo.0,
@@ -5254,11 +5289,11 @@ esac
         same(
             &format!("{}{}{}", run(&stubbed, &[], &[])?, calls()?, signs()?),
             &format!(
-                "0\n{linked}{wrote}{muted}launchctl kickstart -k {job}\n{heard}print {job}\n{tended}{deafen}print {job}\nkickstart -k {job}\n{hear}{steady}"
+                "0\n{linked}{wrote}{muted}{reload}{heard}print {job}\n{tended}{deafen}{swapped}{hear}{steady}"
             ),
         )?;
-        // the swap returns once the respawn, held back as by ThrottleInterval, answers ready,
-        // the standing ear among its devices, holding no microphone while the ears are off
+        // the reload returns once the new daemon answers ready, the standing ear among its
+        // devices, holding no microphone while the ears are off
         let health = || -> Result<Value, Box<dyn Error>> {
             Ok(serde_json::from_str(&say(
                 &mut greet(&data)?,
@@ -5279,7 +5314,7 @@ esac
             &fs::read_link(&exe)?.display().to_string(),
             &format!("{layout}/current/rift"),
         )?;
-        // a kickstart launchd refuses to spawn: loaded afresh past $RIFT_RELOAD_MS, then ready;
+        // a load launchd refuses to spawn: loaded afresh past $RIFT_RELOAD_MS, then ready;
         // an ear that never connects (`deaf`) loaded afresh too, then named, the daemon serving
         // on and the mouth not touched
         for marker in ["deaf", "refuse"] {
@@ -5297,12 +5332,12 @@ esac
                 signs()?
             ),
             &format!(
-                "1\n{linked}{wrote}{muted}launchctl kickstart -k {job}\ndev.gigantic.rift not ready 0 ms after its load; loading it again\nlaunchctl bootout {job}\nlaunchctl bootstrap {gui} {file}\n{earboot}dev.gigantic.rift.ear not ready 0 ms after its load; loading it again\n{earboot}rift setup: dev.gigantic.rift.ear not ready 3000 ms after its load; see {data}/ear.err\nprint {job}\n{tended}{deafen}print {job}\nkickstart -k {job}\nprint {job}\nbootout {job}\nprint {job}\nprint {job}\nbootstrap {gui} {file}\nroot 0700\nprint-disabled {gui}\n{0}{0}{steady}",
+                "1\n{linked}{wrote}{muted}{reload}dev.gigantic.rift not ready 0 ms after its load; loading it again\n{reload}{earboot}dev.gigantic.rift.ear not ready 0 ms after its load; loading it again\n{earboot}rift setup: dev.gigantic.rift.ear not ready 3000 ms after its load; see {data}/ear.err\nprint {job}\n{tended}{deafen}{swapped}{swapped}print-disabled {gui}\n{0}{0}{steady}",
                 on(&earjob, &earfile),
             ),
         )?;
         same(&health()?["state"].to_string(), "\"ready\"")?;
-        for marker in ["deaf", "refuse"] {
+        for marker in ["deaf", "refused"] {
             fs::remove_file(format!("{root}/{marker}"))?;
         }
         // a mouth that never connects (`mute`), loaded afresh, then booted out and its plist and
@@ -5316,7 +5351,7 @@ esac
                 signs()?
             ),
             &format!(
-                "1\n{linked}{wrote}launchctl kickstart -k {job}\n{heard}dev.gigantic.rift.mouth not ready 15000 ms after its load; loading it again\nlaunchctl bootstrap {gui} {mouthfile}\nremoved {mouthfile}\nremoved {mouthcopy}\nrift setup: dev.gigantic.rift.mouth not ready 1000 ms after its load; see {data}/mouth.err\nprint {job}\n{tended}{unheard}print {job}\nkickstart -k {job}\n{hear}{mouthon}{0}{steady}",
+                "1\n{linked}{wrote}{reload}{heard}dev.gigantic.rift.mouth not ready 15000 ms after its load; loading it again\nlaunchctl bootstrap {gui} {mouthfile}\nremoved {mouthfile}\nremoved {mouthcopy}\nrift setup: dev.gigantic.rift.mouth not ready 1000 ms after its load; see {data}/mouth.err\nprint {job}\n{tended}{unheard}{swapped}{hear}{mouthon}{0}{steady}",
                 absent(&mouthjob)
             ),
         )?;
@@ -5325,28 +5360,7 @@ esac
             &format!("{} {}", fs::exists(&mouthfile)?, fs::exists(&mouthcopy)?),
             "false false",
         )?;
-        // a daemon loaded at login carries a managed launch constraint (`lwcr`) that a kickstart
-        // keeps: it is booted out and loaded afresh instead, and comes up ready (the mouth muted,
-        // so the run leaves what it found)
-        for marker in ["lwcr", "mute"] {
-            fs::write(format!("{root}/{marker}"), "")?;
-        }
-        let reloaded = format!("{}{}{}", run(&stubbed, &[], &[])?, calls()?, signs()?);
-        for marker in ["lwcr", "mute"] {
-            fs::remove_file(format!("{root}/{marker}"))?;
-        }
-        same(
-            &format!(
-                "{} {}",
-                reloaded.contains(&format!(
-                    "launchctl bootout {job}\nlaunchctl bootstrap {gui} {file}\n"
-                )),
-                reloaded.contains("kickstart")
-            ),
-            "true false",
-        )?;
-        same(&health()?["state"].to_string(), "\"ready\"")?;
-        // the swap: setup through the link, its kickstart, then the smoke against the new daemon
+        // the swap: setup through the link, its reload, then the smoke against the new daemon
         same(
             &format!(
                 "{}{}{}",
@@ -5363,7 +5377,7 @@ esac
                 signs()?
             ),
             &format!(
-                "0\nrift 1: green, 2 smoke probes\nprint {job}\n{tended}{}{}print {job}\nkickstart -k {job}\n{hear}{steady}",
+                "0\nrift 1: green, 2 smoke probes\nprint {job}\n{tended}{}{}{swapped}{hear}{steady}",
                 off(&earjob),
                 absent(&mouthjob)
             ),
@@ -5373,7 +5387,7 @@ esac
             "2\nusage: rift upgrade [--check | --back | --retry]\n",
         )?;
         // a rebuilt release (its bytes changed, its signature gone) under a locked keychain:
-        // unlocked, signed, copied over the ear's, then loaded afresh rather than kickstarted;
+        // unlocked, signed, copied over the ear's, then loaded afresh;
         // and a hand-run ear already holding the track (`held`) once the new daemon is up: the
         // standing ear loaded unwaited, to take the track over once that one leaves
         let hash = id(&data)?;
