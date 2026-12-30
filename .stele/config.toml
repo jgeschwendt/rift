@@ -1,8 +1,0 @@
-[budget]
-# AGENTS.md is the commands and the map, read in full; the contract is docs/.
-claude_root = 10000
-codex_cap = 40960
-
-[exhaustiveness]
-# `.github` is CI wiring, `engines` is a workspace of its own, `target` build output.
-exclude = [".github", ".mise", "engines", "target"]

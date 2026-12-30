@@ -1,29 +1,14 @@
 # rift
 
-```stele
-kind: system
-purpose: rift — a launchd-owned daemon serving one append-only event log and an audio stream over a unix socket
-commands:
-  check: mise run check
-  cover: mise run cover
-invariants:
-  - claim: "the daemon arms SIGHUP, SIGINT and SIGTERM before anything else in its boot, so a stop during the boot waits for the drain and never kills"
-    anchor: ※ stop-signals-first
-  - claim: "one instance, by an exclusive flock on run/serve.lock opened append, never create, so a second instance cannot even truncate the lock file"
-    anchor: ※ one-instance-by-lock
-  - claim: "the socket lives in a run/ directory the daemon creates 0700 and checks is this user's and closed to group and other, else it refuses and removes the socket"
-    anchor: ※ socket-in-0700
-```
-
 A launchd-owned daemon: one append-only event log served over a unix socket, and an audio stream
 its devices feed onto one clock. The design, paths, environment, command line and how each verb
 behaves are `docs/index.html`; the wire contract, the stream's included, is `docs/protocol.html`.
-This file holds what an agent runs: the commands and the map.
+This file holds what an agent runs: the commands, the invariants and the map.
 
 ## Commands
 
 ```sh
-mise run check     # the gate: fmt, clippy -D warnings, the end-to-end suite at 100 % line coverage, stele; one floodgate trace when floodgate is installed
+mise run check     # the gate: fmt, clippy -D warnings, the end-to-end suite at 100 % line coverage; one floodgate trace when floodgate is installed
 mise run cover     # the suite under llvm-cov alone, naming any line it misses; mic.rs, speaker.rs exempt
 mise run dist      # this host's release archive, the next YYYY.M.N stamped, to dist/ (unsigned)
 mise run install   # a dev build to ~/.local/bin/rift-next, beside the release; setup never wires it
@@ -94,6 +79,17 @@ profile whose counter expressions for unrelated regions of `main` read -1, cance
 run once in the merge (observed 2026-11-26 · the drain's engine loop, its one count cancelled);
 a region of its own (a method, a precomputed guard) holds its count.
 
+## Invariants
+
+All in `rift serve`'s boot, `src/main.rs`.
+
+- One instance, by an exclusive flock on `run/serve.lock`, opened append and never truncated, so a
+  second instance cannot even empty the lock file.
+- The daemon arms SIGHUP, SIGINT and SIGTERM before anything else in its boot, so a stop during
+  the boot waits for the drain and never kills.
+- The socket lives in a `run/` directory the daemon creates 0700 and checks is this user's and
+  closed to group and other, else it refuses and removes the socket.
+
 ## Map
 
 | path | what |
@@ -107,7 +103,7 @@ a region of its own (a method, a precomputed guard) holds its count.
 | `src/tail.rs` | `engine run tail <ear>`, the reference echo engine |
 | `build.rs` | the build identity: `$RIFT_VERSION` (the release workflow's), else the crate version; then the short commit, `-dirty` over uncommitted work, `unknown` outside git; on macOS the Info.plist linked in |
 | `tests/rift.rs` | the end-to-end suite: the built binary over temp roots via `RIFT_ROOT`, stub `launchctl`, `curl`, `security`, `openssl`, `codesign` and `scutil` planted on `PATH` and a temp `HOME` (also `HOTSWAP_TEST_HOME`) hotswap's layout is laid out in, a copy of the build its release, for `setup` and `upgrade`; `$RIFT_MIC`'s fake inputs for `--mic` and `$RIFT_SPEAKER`'s fake outputs for `--speaker`; a `Daemon` guard kills every process it holds, so one whose lines must count toward coverage ends by itself instead (a daemon by `shutdown` or a drain waited out, a file-fed device with its daemon, a standing one by a stop signal): a killed process writes no profile; `Started` kills what the `launchctl` stub started (its pids under `loaded/` and in `holder`, each checked to be this build), whose `bootout` waits for the process to exit as launchd's does, so a new daemon never meets the old one's lock; every command run to its end goes through `bounded`, killed and named past 60 s |
-| `docs/index.html` | the design page: what rift is and what comes next |
+| `docs/index.html` | the design page, on GitHub Pages: what rift is and what comes next |
 | `docs/protocol.html` | the wire contract, protocol 1 |
 
 ## Contract
@@ -126,26 +122,3 @@ The pages hold it; cite a section, never restate it here.
 | `rift upgrade`: the manifest, the signer | `docs/index.html#upgrade` |
 | the wire: ops, events, codes | `docs/protocol.html#requests`, `#events` |
 | devices, plays and engines on the wire | `docs/protocol.html#devices`, `#plays`, `#engines` |
-
-<!-- @stele -->
-
-## Hazards (0 active)
-
-
-## Map
-
-| node  | kind      | purpose                                                                                                                      | unfold                                           |
-| ----- | --------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| docs  | container | the design (`index.html`, GitHub Pages) and the wire contract (`protocol.html`)                                              | `stele unfold docs` · or read `docs/AGENTS.md`   |
-| src   | container | the binary — `main.rs` (serve, the clients, setup, upgrade), the microphone and mouth devices, and the reference tail engine | `stele unfold src` · or read `src/AGENTS.md`     |
-| tests | container | the end-to-end suite — the built binary over temp roots, stub launchctl and friends, fake mics and speakers                  | `stele unfold tests` · or read `tests/AGENTS.md` |
-
-## Indexes
-
-All invariants: `.stele/index/invariants.md` · all hazards: `.stele/index/hazards.md`
-
-## Engine
-
-`stele` CLI available → `stele root | unfold <id> | invariants --touching <path> | hazards | nodes --kind <k>`. MCP: `stele serve`.
-No engine → everything above is complete; nested AGENTS.md files carry the detail (nearest file wins).
-<!-- @end -->

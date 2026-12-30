@@ -1,4 +1,0 @@
-# Hazards
-
-| claim | node | anchor |
-| --- | --- | --- |
