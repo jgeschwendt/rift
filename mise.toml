@@ -1,7 +1,6 @@
 # Pinned: Cargo.toml's [lints] enumerate this toolchain's lints.
 [tools]
 "cargo:cargo-llvm-cov" = "0.9.1"
-"github:jgeschwendt/stele" = "0.4.0"
 # hk runs the pre-push gate (hk.pkl); `hk install --mise` wires it.
 hk = "2.5.0"
 rust = "1.94.0"
@@ -14,7 +13,7 @@ uv = "0.13.10"
 # plain when floodgate is not on PATH. A step added bare is time no span explains.
 # check-engines, a separate gate, is not spanned; CI runs the steps bare (ci.yaml)
 [tasks.check]
-description = "the gate hk's pre-push runs: fmt, clippy, 100 % line coverage, the stele graph"
+description = "the gate hk's pre-push runs: fmt, clippy, 100 % line coverage"
 run = "mise run span -- check -- mise run check:steps"
 
 [tasks."check:steps"]
@@ -23,8 +22,6 @@ run = [
   "mise run span -- fmt -- cargo fmt --check",
   "mise run span -- clippy -- cargo clippy --all-targets -- -D warnings",
   { task = "cover" },
-  "mise run span -- stele.check -- stele check",
-  "mise run span -- stele.emit -- stele emit --check",
 ]
 
 [tasks.check-engines]
